@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TEMOATZIN · NEWS TERMINAL v3</title>
+<style>
+:root{
+  --bg:#000000;
+  --bg1:#0a0a0a;
+  --bg2:#111111;
+  --bg3:#181818;
+  --bg4:#1c1c1e;
+  --border:#1c1c1e;
+  --border2:#2c2c2e;
+  --border3:#3a3a3c;
+  --accent:#f2f2f7;
+  --accent2:#c4a96b;
+  --accent3:#30d158;
+  --red:#ff453a;
+  --red-dim:rgba(255,69,58,0.15);
+  --green:#30d158;
+  --green-dim:rgba(48,209,88,0.12);
+  --amber:#ffd60a;
+  --amber-dim:rgba(255,214,10,0.12);
+  --blue:#0a84ff;
+  --blue-dim:rgba(10,132,255,0.12);
+  --cyan:#5ac8fa;
+  --purple:#bf5af2;
+  --orange:#ff9f0a;
+  --pink:#ff375f;
+  --muted:#3a3a3c;
+  --text:#f2f2f7;
+  --text2:#ebebf5cc;
+  --text3:#ebebf599;
+  --text4:#ebebf560;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',sans-serif;
+  --font-mono:'SF Mono','Menlo','Monaco','Courier New',monospace;
+  --radius:6px;
+  --radius2:10px;
+  --radius3:14px;
+  --transition:0.2s cubic-bezier(0.4,0,0.2,1);
+  --sidebar-w:220px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.5;overflow-x:hidden}
+::selection{background:var(--accent2);color:#000}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--muted);border-radius:10px}
+
+/* ===== LOGIN ===== */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center}
+.login-box{width:360px;padding:40px 32px;position:relative}
+.login-logo{font-size:28px;font-weight:700;color:var(--text);letter-spacing:-0.5px;margin-bottom:4px}
+.login-logo span{color:var(--accent2)}
+.login-sub{font-size:13px;color:var(--text3);margin-bottom:32px;letter-spacing:0.02em}
+.login-field{margin-bottom:14px}
+.login-field label{display:block;font-size:11px;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;font-family:var(--font-mono)}
+.login-field input{width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-family:var(--font);font-size:15px;padding:12px 14px;outline:none;border-radius:var(--radius2);transition:border-color var(--transition)}
+.login-field input:focus{border-color:var(--accent2)}
+.login-btn{width:100%;background:var(--accent2);color:#000;border:none;font-family:var(--font);font-size:14px;font-weight:600;letter-spacing:0.02em;padding:13px;cursor:pointer;border-radius:var(--radius2);margin-top:8px;transition:all var(--transition)}
+.login-btn:hover{background:#d4b97b;transform:translateY(-1px)}
+.login-btn:active{transform:translateY(0)}
+.login-error{font-size:12px;color:var(--red);margin-top:12px;display:none;font-family:var(--font-mono)}
+
+/* ===== MAIN APP ===== */
+#app{display:none;flex-direction:column;height:100dvh;overflow:hidden}
+
+/* ===== TOP BAR ===== */
+.topbar{background:rgba(0,0,0,0.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 16px;height:48px;display:flex;align-items:center;gap:14px;flex-shrink:0;position:relative;z-index:200}
+.logo{font-size:15px;font-weight:700;color:var(--text);letter-spacing:-0.3px;flex-shrink:0;display:flex;align-items:center;gap:8px}
+.logo-dot{width:7px;height:7px;background:var(--accent2);border-radius:50%}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;border-radius:6px;transition:background var(--transition);flex-shrink:0}
+.hamburger:hover{background:var(--bg3)}
+.hamburger span{width:18px;height:2px;background:var(--text3);border-radius:2px;transition:all var(--transition)}
+.ticker-wrap{flex:1;overflow:hidden;position:relative;min-width:0}
+.ticker-fade-l{position:absolute;left:0;top:0;bottom:0;width:24px;background:linear-gradient(90deg,rgba(0,0,0,0.9),transparent);z-index:1}
+.ticker-fade-r{position:absolute;right:0;top:0;bottom:0;width:24px;background:linear-gradient(270deg,rgba(0,0,0,0.9),transparent);z-index:1}
+.ticker{display:flex;gap:28px;white-space:nowrap;font-family:var(--font-mono);font-size:11px;animation:ticker-scroll 70s linear infinite}
+.ticker:hover{animation-play-state:paused}
+@keyframes ticker-scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tick-item{display:flex;gap:6px;align-items:center}
+.tick-sym{color:var(--text3);font-size:10px;letter-spacing:0.04em}
+.tick-price{color:var(--text);font-weight:500}
+.tick-chg.up{color:var(--green)}
+.tick-chg.dn{color:var(--red)}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.time-display{font-family:var(--font-mono);font-size:11px;color:var(--text4)}
+.notif-dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:pulse 2s infinite;display:none}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.user-badge{font-size:12px;color:var(--text2);cursor:pointer;padding:5px 10px;border:1px solid var(--border2);border-radius:20px;transition:all var(--transition);letter-spacing:0.01em}
+.user-badge:hover{border-color:var(--border3);background:var(--bg2)}
+
+/* ===== MAIN LAYOUT ===== */
+.main-layout{display:flex;flex:1;overflow:hidden;position:relative}
+
+/* ===== SIDEBAR ===== */
+.sidebar{width:var(--sidebar-w);background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;transition:transform var(--transition),opacity var(--transition);z-index:150}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:140;backdrop-filter:blur(4px)}
+.sidebar-section{padding:8px 0}
+.sidebar-label{font-family:var(--font-mono);font-size:9px;color:var(--text4);letter-spacing:0.15em;padding:8px 16px 4px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;transition:all var(--transition);font-size:13px;color:var(--text3);border-radius:8px;margin:1px 8px;letter-spacing:-0.1px}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--text)}
+.nav-item.active-cat{color:var(--accent2)}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 6px;border-radius:10px;font-family:var(--font-mono);font-weight:600}
+.sidebar-divider{border:none;border-top:1px solid var(--border);margin:6px 0}
+.sentiment-mini{padding:8px 14px;margin:0 8px;background:var(--bg2);border-radius:var(--radius2)}
+.sent-label{font-size:10px;color:var(--text4);font-family:var(--font-mono);margin-bottom:3px}
+.sent-bar{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;display:flex;margin-top:5px}
+.sent-seg{height:100%;transition:width 0.8s ease}
+
+/* ===== CONTENT AREA ===== */
+.content-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* ===== TABS ===== */
+.tabs{background:var(--bg);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;flex-shrink:0;padding:0 12px;gap:0;-ms-overflow-style:none;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-size:12px;color:var(--text3);padding:12px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;letter-spacing:-0.1px;transition:all var(--transition);font-weight:500}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--accent2)}
+
+/* ===== PANEL ===== */
+.panel-area{flex:1;overflow:hidden;display:flex}
+
+/* ===== FEED ===== */
+.feed-container{flex:1;overflow-y:auto;padding:0;min-width:0}
+.feed-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--bg);position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:8px}
+.feed-title{font-family:var(--font-mono);font-size:10px;color:var(--text4);letter-spacing:0.1em;flex-shrink:0}
+.filter-pills{display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+.filter-pills::-webkit-scrollbar{display:none}
+.pill{font-size:11px;padding:4px 10px;border:1px solid var(--border2);color:var(--text3);cursor:pointer;border-radius:20px;transition:all var(--transition);white-space:nowrap;font-weight:500}
+.pill:hover{border-color:var(--border3);color:var(--text)}
+.pill.active{border-color:var(--accent2);color:var(--accent2);background:rgba(196,169,107,0.1)}
+.load-btn{margin-left:auto;font-size:11px;color:var(--text3);cursor:pointer;padding:4px 10px;border:1px solid var(--border2);border-radius:20px;transition:all var(--transition);white-space:nowrap;flex-shrink:0}
+.load-btn:hover{border-color:var(--border3);color:var(--text)}
+.loading-bar{height:2px;background:linear-gradient(90deg,var(--accent2),var(--green),var(--blue));animation:loading 1.5s ease-in-out infinite}
+@keyframes loading{0%{transform:translateX(-100%)}100%{transform:translateX(200vw)}}
+#loading-bar-wrap{overflow:hidden;height:2px;display:none}
+
+/* ===== NEWS CARD ===== */
+.news-card{padding:14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background var(--transition);position:relative;animation:slideIn 0.35s cubic-bezier(0.4,0,0.2,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.news-card:hover{background:var(--bg2)}
+.news-card.saved{border-left:2px solid var(--accent2)}
+.news-card-top{display:flex;align-items:flex-start;gap:10px}
+.news-category{font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;padding:3px 7px;border-radius:4px;flex-shrink:0;margin-top:2px;font-weight:600}
+.cat-finance{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(10,132,255,0.2)}
+.cat-geopolitics{background:rgba(255,69,58,0.1);color:#ff6961;border:1px solid rgba(255,69,58,0.2)}
+.cat-world{background:rgba(90,200,250,0.1);color:var(--cyan);border:1px solid rgba(90,200,250,0.2)}
+.cat-mexico{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(255,214,10,0.2)}
+.cat-tech{background:var(--green-dim);color:var(--green);border:1px solid rgba(48,209,88,0.2)}
+.cat-markets{background:rgba(196,169,107,0.1);color:var(--accent2);border:1px solid rgba(196,169,107,0.2)}
+.cat-energy{background:rgba(255,159,10,0.1);color:var(--orange);border:1px solid rgba(255,159,10,0.2)}
+.cat-sport{background:rgba(191,90,242,0.1);color:var(--purple);border:1px solid rgba(191,90,242,0.2)}
+.cat-disaster{background:rgba(255,69,58,0.12);color:var(--red);border:1px solid rgba(255,69,58,0.25)}
+.cat-crypto{background:rgba(255,159,10,0.1);color:#ff9f0a;border:1px solid rgba(255,159,10,0.2)}
+.cat-salud{background:rgba(48,209,88,0.1);color:#30d158;border:1px solid rgba(48,209,88,0.2)}
+.cat-clima{background:rgba(90,200,250,0.1);color:#5ac8fa;border:1px solid rgba(90,200,250,0.2)}
+.cat-ia{background:rgba(191,90,242,0.1);color:#bf5af2;border:1px solid rgba(191,90,242,0.2)}
+.cat-politica{background:rgba(255,55,95,0.1);color:#ff375f;border:1px solid rgba(255,55,95,0.2)}
+.cat-seguridad{background:rgba(255,69,58,0.1);color:#ff6961;border:1px solid rgba(255,69,58,0.2)}
+.news-body{flex:1;min-width:0}
+.news-title{font-size:14px;color:var(--text);line-height:1.45;margin-bottom:6px;font-weight:500;letter-spacing:-0.1px}
+.news-summary{font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:6px;display:none}
+.news-card.expanded .news-summary{display:block}
+.news-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.news-source{font-family:var(--font-mono);font-size:10px;color:var(--accent2);font-weight:600}
+.news-time{font-family:var(--font-mono);font-size:10px;color:var(--text4)}
+.news-lang{font-family:var(--font-mono);font-size:9px;color:var(--text4);border:1px solid var(--border2);padding:1px 4px;border-radius:3px}
+.news-tone{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;font-family:var(--font-mono)}
+.tone-pos{color:var(--green);background:var(--green-dim)}
+.tone-neg{color:var(--red);background:var(--red-dim)}
+.tone-neu{color:var(--text4);background:var(--bg3)}
+.tone-crit{color:#ff453a;background:rgba(255,69,58,0.15);animation:tone-pulse 2s infinite}
+@keyframes tone-pulse{0%,100%{opacity:1}50%{opacity:0.7}}
+.news-actions{position:absolute;right:12px;top:12px;display:flex;gap:5px;opacity:0;transition:opacity var(--transition)}
+.news-card:hover .news-actions{opacity:1}
+.act-btn{font-size:13px;cursor:pointer;color:var(--text4);transition:all var(--transition);background:var(--bg3);padding:4px 8px;border:1px solid var(--border2);border-radius:6px}
+.act-btn:hover{color:var(--accent2);border-color:var(--border3)}
+.act-btn.saved-mark{color:var(--accent2)}
+.news-alert-badge{font-family:var(--font-mono);font-size:9px;background:var(--red-dim);color:var(--red);border:1px solid rgba(255,69,58,0.3);padding:1px 5px;border-radius:3px;font-weight:600}
+
+/* ===== RIGHT PANEL ===== */
+.right-panel{width:268px;background:var(--bg);border-left:1px solid var(--border);overflow-y:auto;flex-shrink:0;display:flex;flex-direction:column}
+.rpanel-section{border-bottom:1px solid var(--border);padding:14px}
+.rpanel-title{font-family:var(--font-mono);font-size:9px;color:var(--text4);letter-spacing:0.15em;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.rpanel-title-line{flex:1;height:1px;background:var(--border)}
+
+/* ===== MARKET PULSE ===== */
+.market-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.market-item{background:var(--bg2);padding:9px;border:1px solid var(--border);cursor:pointer;transition:all var(--transition);border-radius:var(--radius)}
+.market-item:hover{border-color:var(--border3);background:var(--bg3)}
+.market-item.alert-hit{border-color:rgba(255,69,58,0.4)!important;animation:mkt-alert 1s ease-in-out 3}
+@keyframes mkt-alert{0%,100%{box-shadow:none}50%{box-shadow:0 0 8px rgba(255,69,58,0.4)}}
+.mkt-sym{font-family:var(--font-mono);font-size:9px;color:var(--text4);letter-spacing:0.04em;margin-bottom:2px}
+.mkt-price{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text);margin:2px 0}
+.mkt-chg{font-family:var(--font-mono);font-size:10px;font-weight:600}
+.mkt-chg.up{color:var(--green)}
+.mkt-chg.dn{color:var(--red)}
+.mkt-bar{height:2px;border-radius:2px;margin-top:4px;transition:width 0.5s ease}
+.add-ticker-btn{width:100%;background:transparent;border:1px dashed var(--border2);color:var(--text4);font-size:11px;padding:7px;cursor:pointer;margin-top:6px;transition:all var(--transition);border-radius:var(--radius)}
+.add-ticker-btn:hover{border-color:var(--border3);color:var(--text)}
+.ticker-alert-row{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.ticker-alert-input{flex:1;background:var(--bg);border:1px solid var(--border2);color:var(--text);font-size:11px;padding:5px 8px;outline:none;border-radius:var(--radius)}
+.ticker-alert-input:focus{border-color:var(--accent2)}
+.ticker-alert-btn{background:var(--accent2);border:none;color:#000;font-size:10px;padding:5px 8px;cursor:pointer;font-weight:700;border-radius:var(--radius)}
+
+/* ===== SENTIMENT ===== */
+.sentiment-gauge{text-align:center;margin:8px 0;padding:10px;background:var(--bg2);border-radius:var(--radius2)}
+.gauge-ring{width:64px;height:64px;margin:0 auto 6px;position:relative}
+.gauge-ring svg{transform:rotate(-90deg)}
+.gauge-value{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:16px;font-weight:700}
+.gauge-label{font-size:10px;color:var(--text3);font-family:var(--font-mono);letter-spacing:0.06em}
+.sentiment-bars{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.sent-row{display:flex;align-items:center;gap:7px}
+.sent-cat-label{font-family:var(--font-mono);font-size:9px;color:var(--text4);width:68px;flex-shrink:0}
+.sent-bar-track{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.sent-bar-fill{height:100%;border-radius:2px;transition:width 0.8s ease}
+.sent-score{font-family:var(--font-mono);font-size:9px;width:24px;text-align:right;font-weight:600}
+.heatmap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:8px}
+.heat-cell{padding:5px 3px;text-align:center;font-family:var(--font-mono);font-size:8px;border-radius:var(--radius);cursor:pointer;transition:all var(--transition);font-weight:600}
+.heat-cell:hover{transform:scale(1.08)}
+.heat-label{font-size:7px;margin-top:1px;opacity:0.8}
+
+/* ===== ALERTS ===== */
+.alert-list{display:flex;flex-direction:column;gap:3px}
+.alert-chip{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-mono);font-size:10px;transition:all var(--transition)}
+.alert-chip:hover{border-color:var(--border3)}
+.alert-chip-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.alert-chip-kw{color:var(--text);flex:1;font-weight:600}
+.alert-chip-ct{color:var(--text4)}
+.alert-chip-del{color:var(--text4);cursor:pointer;padding:0 2px}
+.alert-chip-del:hover{color:var(--red)}
+.alert-add{display:flex;gap:4px;margin-top:6px}
+.alert-add input{flex:1;background:var(--bg);border:1px solid var(--border2);color:var(--text);font-size:12px;padding:6px 8px;outline:none;border-radius:var(--radius)}
+.alert-add input:focus{border-color:var(--accent2)}
+.alert-add button{background:var(--accent2);border:none;color:#000;font-size:10px;padding:6px 10px;cursor:pointer;font-weight:700;border-radius:var(--radius);transition:all var(--transition)}
+.alert-add button:hover{background:var(--accent)}
+
+/* ===== RSS ===== */
+.rss-list{display:flex;flex-direction:column;gap:3px}
+.rss-item{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-size:10px}
+.rss-name{color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.rss-del{color:var(--text4);cursor:pointer}
+.rss-del:hover{color:var(--red)}
+.rss-add{display:flex;gap:4px;margin-top:6px;flex-direction:column}
+.rss-add input{background:var(--bg);border:1px solid var(--border2);color:var(--text);font-size:11px;padding:6px 8px;outline:none;border-radius:var(--radius)}
+.rss-add input:focus{border-color:var(--accent2)}
+.rss-add button{background:transparent;border:1px solid var(--border2);color:var(--text3);font-size:11px;padding:6px;cursor:pointer;transition:all var(--transition);border-radius:var(--radius)}
+.rss-add button:hover{border-color:var(--accent2);color:var(--accent2)}
+
+/* ===== GEO TIMELINE ===== */
+.geo-timeline{display:flex;flex-direction:column;gap:0}
+.geo-event{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+.geo-event:last-child{border-bottom:none}
+.geo-dot-col{display:flex;flex-direction:column;align-items:center;width:16px;flex-shrink:0}
+.geo-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.geo-line{flex:1;width:1px;background:var(--border);margin-top:3px}
+.geo-content{flex:1;min-width:0}
+.geo-region{font-family:var(--font-mono);font-size:9px;color:var(--text3);letter-spacing:0.06em;margin-bottom:2px}
+.geo-desc{font-size:11px;color:var(--text);line-height:1.35}
+.geo-time{font-family:var(--font-mono);font-size:9px;color:var(--text4);margin-top:2px}
+.geo-severity{font-family:var(--font-mono);font-size:8px;padding:1px 5px;border-radius:3px;float:right;font-weight:700}
+.sev-high{background:var(--red-dim);color:var(--red)}
+.sev-med{background:var(--amber-dim);color:var(--amber)}
+.sev-low{background:var(--green-dim);color:var(--green)}
+
+/* ===== VIEWS ===== */
+.view{display:none}
+.view.active{display:flex;flex:1;overflow:hidden}
+
+/* ===== SAVED VIEW ===== */
+.saved-grid{flex:1;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;align-content:start}
+.saved-card{background:var(--bg2);border:1px solid var(--border);padding:14px;position:relative;transition:all var(--transition);border-radius:var(--radius2)}
+.saved-card:hover{border-color:var(--border3);transform:translateY(-1px)}
+.saved-card-cat{font-family:var(--font-mono);font-size:9px;margin-bottom:8px;display:inline-block;padding:2px 6px;border-radius:4px;font-weight:600}
+.saved-card-title{font-size:13px;color:var(--text);line-height:1.4;margin-bottom:8px;font-weight:500}
+.saved-card-meta{font-size:10px;color:var(--text4);font-family:var(--font-mono)}
+.saved-card-del{position:absolute;top:10px;right:10px;cursor:pointer;color:var(--text4);font-size:12px;opacity:0;transition:opacity var(--transition)}
+.saved-card:hover .saved-card-del{opacity:1}
+.saved-card-del:hover{color:var(--red)}
+.empty-saved{color:var(--text4);font-size:12px;text-align:center;padding:40px;grid-column:1/-1;font-family:var(--font-mono)}
+
+/* ===== CALENDAR VIEW ===== */
+.calendar-view-wrap{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.cal-header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.cal-month-nav{display:flex;align-items:center;gap:10px}
+.cal-month-title{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-0.2px}
+.cal-nav-btn{background:var(--bg2);border:1px solid var(--border2);color:var(--text3);padding:5px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;transition:all var(--transition)}
+.cal-nav-btn:hover{border-color:var(--border3);color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-day-hdr{text-align:center;font-family:var(--font-mono);font-size:9px;color:var(--text4);padding:4px 0;letter-spacing:0.06em}
+.cal-day{min-height:68px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:5px;cursor:pointer;transition:all var(--transition);position:relative;overflow:hidden}
+.cal-day:hover{border-color:var(--border3)}
+.cal-day.today{border-color:var(--accent2)!important}
+.cal-day.other-month{opacity:0.3}
+.cal-day.has-events{border-color:var(--border3)}
+.cal-day-num{font-size:11px;font-weight:600;color:var(--text3);margin-bottom:2px;font-family:var(--font-mono)}
+.cal-day.today .cal-day-num{color:var(--accent2)}
+.cal-event-dot{font-size:9px;padding:1px 4px;border-radius:3px;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;font-family:var(--font-mono);line-height:1.3}
+.cal-event-dot.ev-finance{background:var(--blue-dim);color:var(--blue)}
+.cal-event-dot.ev-geo{background:var(--red-dim);color:var(--red)}
+.cal-event-dot.ev-markets{background:rgba(196,169,107,0.15);color:var(--accent2)}
+.cal-event-dot.ev-macro{background:var(--green-dim);color:var(--green)}
+.cal-event-dot.ev-energy{background:rgba(255,159,10,0.12);color:var(--orange)}
+.cal-event-dot.ev-sport{background:rgba(191,90,242,0.12);color:var(--purple)}
+.cal-upcoming{margin-top:8px}
+.cal-upcoming-title{font-family:var(--font-mono);font-size:10px;color:var(--text4);letter-spacing:0.1em;margin-bottom:10px}
+.cal-event-list{display:flex;flex-direction:column;gap:8px}
+.cal-event-item{display:flex;gap:12px;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);transition:all var(--transition);cursor:pointer}
+.cal-event-item:hover{border-color:var(--border3)}
+.cal-event-date-col{text-align:center;flex-shrink:0;width:36px}
+.cal-event-day{font-family:var(--font-mono);font-size:18px;font-weight:700;color:var(--text);line-height:1}
+.cal-event-month{font-family:var(--font-mono);font-size:9px;color:var(--text4);letter-spacing:0.06em}
+.cal-event-info{flex:1;min-width:0}
+.cal-event-title{font-size:13px;color:var(--text);font-weight:500;margin-bottom:3px;letter-spacing:-0.1px}
+.cal-event-desc{font-size:11px;color:var(--text3);line-height:1.4}
+.cal-event-tag{font-family:var(--font-mono);font-size:9px;padding:2px 6px;border-radius:3px;font-weight:600;align-self:flex-start;flex-shrink:0;margin-top:2px}
+.cal-impact-badge{font-family:var(--font-mono);font-size:9px;padding:1px 5px;border-radius:3px;font-weight:700;margin-top:4px;display:inline-block}
+.impact-high{background:var(--red-dim);color:var(--red)}
+.impact-med{background:var(--amber-dim);color:var(--amber)}
+.impact-low{background:var(--green-dim);color:var(--green)}
+
+/* ===== SETTINGS ===== */
+.settings-view{flex:1;overflow-y:auto;padding:24px;max-width:580px}
+.settings-section{margin-bottom:28px}
+.settings-title{font-family:var(--font-mono);font-size:10px;color:var(--text4);letter-spacing:0.15em;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.setting-row{margin-bottom:14px}
+.setting-label{font-size:12px;color:var(--text3);margin-bottom:6px;display:block}
+.setting-input{width:100%;background:var(--bg2);border:1px solid var(--border2);color:var(--text);font-size:14px;padding:10px 12px;outline:none;border-radius:var(--radius2);transition:border-color var(--transition)}
+.setting-input:focus{border-color:var(--accent2)}
+.setting-btn{background:var(--bg2);border:1px solid var(--border2);color:var(--text3);font-size:12px;padding:9px 16px;cursor:pointer;border-radius:var(--radius2);transition:all var(--transition);margin-top:8px}
+.setting-btn:hover{border-color:var(--border3);color:var(--text)}
+.setting-btn.danger:hover{border-color:var(--red);color:var(--red)}
+.setting-msg{font-size:12px;color:var(--green);margin-top:8px;display:none;font-family:var(--font-mono)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-label{font-size:13px;color:var(--text2)}
+.toggle{width:34px;height:20px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;position:relative;cursor:pointer;transition:all var(--transition);flex-shrink:0}
+.toggle.on{background:var(--green);border-color:var(--green)}
+.toggle::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:transform var(--transition);box-shadow:0 1px 3px rgba(0,0,0,0.4)}
+.toggle.on::after{transform:translateX(14px)}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.modal-overlay{align-items:center}}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:520px;position:relative;max-height:90vh;overflow-y:auto;animation:modalIn 0.3s cubic-bezier(0.4,0,0.2,1)}
+@media(min-width:640px){.modal{border-radius:var(--radius3);animation:modalInCenter 0.3s cubic-bezier(0.4,0,0.2,1)}}
+@keyframes modalIn{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes modalInCenter{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-handle{width:36px;height:4px;background:var(--border3);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:16px;letter-spacing:-0.2px}
+.modal-close{position:absolute;top:16px;right:16px;cursor:pointer;color:var(--text4);font-size:14px;background:var(--bg3);border:1px solid var(--border2);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all var(--transition)}
+.modal-close:hover{color:var(--text);border-color:var(--border3)}
+
+/* ===== DEEP READ MODAL ===== */
+.deepread-cat{font-family:var(--font-mono);font-size:10px;padding:3px 8px;border-radius:4px;display:inline-block;margin-bottom:12px;font-weight:600}
+.deepread-title{font-size:18px;font-weight:600;color:var(--text);line-height:1.4;margin-bottom:14px;letter-spacing:-0.3px}
+.deepread-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.deepread-section{margin-bottom:16px}
+.deepread-section-title{font-family:var(--font-mono);font-size:10px;color:var(--text4);letter-spacing:0.1em;margin-bottom:8px;text-transform:uppercase}
+.deepread-summary{font-size:13px;color:var(--text2);line-height:1.7;padding:12px;background:var(--bg3);border-radius:var(--radius2);border-left:2px solid var(--accent2)}
+.deepread-points{display:flex;flex-direction:column;gap:6px}
+.deepread-point{display:flex;gap:8px;font-size:13px;color:var(--text2);line-height:1.5}
+.deepread-point-num{font-family:var(--font-mono);font-size:10px;color:var(--accent2);font-weight:700;flex-shrink:0;margin-top:2px}
+.deepread-impact{padding:10px 12px;background:var(--bg3);border-radius:var(--radius2);font-size:13px;color:var(--text2);line-height:1.5;border-left:2px solid var(--amber)}
+.deepread-open-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent2);color:#000;border:none;font-size:14px;font-weight:600;padding:13px;cursor:pointer;border-radius:var(--radius2);margin-top:16px;transition:all var(--transition)}
+.deepread-open-btn:hover{background:var(--accent);transform:translateY(-1px)}
+
+/* ===== SENTIMENT CHART ===== */
+.chart-container{padding:8px 0;position:relative}
+.chart-svg{width:100%;overflow:visible}
+.chart-line{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chart-area{opacity:0.15}
+.chart-point{cursor:pointer;transition:r var(--transition)}
+.chart-point:hover{r:4}
+.chart-tooltip{position:absolute;background:var(--bg3);border:1px solid var(--border2);padding:5px 8px;border-radius:var(--radius);font-family:var(--font-mono);font-size:10px;color:var(--text);pointer-events:none;display:none;z-index:10;white-space:nowrap}
+
+/* ===== STATUS BAR ===== */
+.statusbar{background:var(--bg);border-top:1px solid var(--border);padding:4px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0;font-family:var(--font-mono);font-size:10px;color:var(--text4);overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+.statusbar::-webkit-scrollbar{display:none}
+.status-item{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.status-dot{width:5px;height:5px;border-radius:50%}
+.status-dot.live{background:var(--green);animation:pulse 2s infinite}
+.status-sep{color:var(--border3)}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:24px;right:20px;background:var(--bg3);border:1px solid var(--border3);padding:10px 16px;border-radius:var(--radius2);font-size:13px;color:var(--text);z-index:9998;transform:translateY(20px) scale(0.95);opacity:0;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);pointer-events:none;backdrop-filter:blur(20px)}
+.toast.show{transform:translateY(0) scale(1);opacity:1}
+
+/* ===== SKELETONS ===== */
+.skeleton{background:linear-gradient(90deg,var(--bg2) 25%,var(--bg3) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:4px;height:12px;margin-bottom:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ===== SCROLL SENTINEL ===== */
+.feed-sentinel{height:40px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;color:var(--text4)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .right-panel{display:none}
+}
+@media(max-width:700px){
+  :root{--sidebar-w:240px}
+  .sidebar{position:fixed;top:0;left:0;height:100%;transform:translateX(-100%);border-right:1px solid var(--border2);z-index:150;box-shadow:20px 0 60px rgba(0,0,0,0.8)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .hamburger{display:flex}
+  .topbar{padding:0 12px}
+  .logo span.logo-text-full{display:none}
+  .ticker-wrap{flex:1}
+  .cal-grid{gap:2px}
+  .cal-day{min-height:50px;padding:3px}
+  .cal-event-dot{display:none}
+  .cal-day.has-events::after{content:'·';position:absolute;bottom:2px;right:4px;color:var(--accent2);font-size:12px}
+  .tabs .tab{padding:10px 10px;font-size:11px}
+  .news-card{padding:12px}
+  .news-title{font-size:13px}
+  .modal{border-radius:20px 20px 0 0}
+}
+@media(max-width:480px){
+  .feed-header{flex-wrap:wrap;gap:6px}
+  .load-btn{margin-left:0}
+  .cal-day-num{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">TEM<span>◈</span>ATZIN</div>
+    <div class="login-sub">News Intelligence Terminal · v3.0</div>
+    <div class="login-field"><label>Usuario</label><input type="text" id="login-user" placeholder="usuario" autocomplete="off" value="TEMOATZIN"></div>
+    <div class="login-field"><label>Contraseña</label><input type="password" id="login-pass" placeholder="••••••••" value="temoatzin"></div>
+    <button class="login-btn" onclick="attemptLogin()">Iniciar sesión →</button>
+    <div class="login-error" id="login-error">⚠ Credenciales incorrectas</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="hamburger" id="hamburger-btn" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+    <div class="logo"><div class="logo-dot"></div>TEM◈<span class="logo-text-full">ATZIN</span></div>
+    <div class="ticker-wrap">
+      <div class="ticker-fade-l"></div>
+      <div class="ticker-fade-r"></div>
+      <div class="ticker" id="ticker"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="time-display" id="clock"></div>
+      <div class="notif-dot" id="notif-dot" title="Alertas activas"></div>
+      <div class="user-badge" onclick="showSettings()">⊙ <span id="username-display">TMT</span></div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Navegación</div>
+        <div class="nav-item active" onclick="switchView('feed',this);closeSidebar()" data-view="feed"><span class="nav-icon">⬡</span> Feed</div>
+        <div class="nav-item" onclick="switchView('calendar',this);closeSidebar()" data-view="calendar"><span class="nav-icon">📅</span> Calendario</div>
+        <div class="nav-item" onclick="switchView('saved',this);closeSidebar()" data-view="saved"><span class="nav-icon">◈</span> Guardados <span class="nav-badge" id="saved-count">0</span></div>
+        <div class="nav-item" onclick="switchView('settings',this);closeSidebar()" data-view="settings"><span class="nav-icon">⚙</span> Ajustes</div>
+      </div>
+      <hr class="sidebar-divider">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Categorías</div>
+        <div class="nav-item active-cat" onclick="filterCat('ALL',this);closeSidebar()"><span class="nav-icon" style="color:var(--accent2)">◉</span> Todo</div>
+        <div class="nav-item" onclick="filterCat('FINANCE',this);closeSidebar()"><span class="nav-icon" style="color:var(--blue)">◈</span> Finanzas</div>
+        <div class="nav-item" onclick="filterCat('MARKETS',this);closeSidebar()"><span class="nav-icon" style="color:var(--accent2)">◈</span> Mercados</div>
+        <div class="nav-item" onclick="filterCat('CRYPTO',this);closeSidebar()"><span class="nav-icon" style="color:var(--orange)">◈</span> Crypto</div>
+        <div class="nav-item" onclick="filterCat('GEOPOLITICS',this);closeSidebar()"><span class="nav-icon" style="color:var(--red)">◈</span> Geopolítica</div>
+        <div class="nav-item" onclick="filterCat('WORLD',this);closeSidebar()"><span class="nav-icon" style="color:var(--cyan)">◈</span> Mundial</div>
+        <div class="nav-item" onclick="filterCat('MEXICO',this);closeSidebar()"><span class="nav-icon" style="color:var(--amber)">◈</span> México</div>
+        <div class="nav-item" onclick="filterCat('POLITICA',this);closeSidebar()"><span class="nav-icon" style="color:var(--pink)">◈</span> Política MX</div>
+        <div class="nav-item" onclick="filterCat('TECH',this);closeSidebar()"><span class="nav-icon" style="color:var(--green)">◈</span> Tech</div>
+        <div class="nav-item" onclick="filterCat('IA',this);closeSidebar()"><span class="nav-icon" style="color:var(--purple)">◈</span> IA / AI</div>
+        <div class="nav-item" onclick="filterCat('ENERGY',this);closeSidebar()"><span class="nav-icon" style="color:var(--orange)">◈</span> Energía</div>
+        <div class="nav-item" onclick="filterCat('CLIMA',this);closeSidebar()"><span class="nav-icon" style="color:var(--cyan)">◈</span> Clima</div>
+        <div class="nav-item" onclick="filterCat('SALUD',this);closeSidebar()"><span class="nav-icon" style="color:var(--green)">◈</span> Salud</div>
+        <div class="nav-item" onclick="filterCat('SEGURIDAD',this);closeSidebar()"><span class="nav-icon" style="color:var(--red)">◈</span> Seguridad</div>
+        <div class="nav-item" onclick="filterCat('SPORT',this);closeSidebar()"><span class="nav-icon" style="color:var(--purple)">◈</span> Deporte</div>
+        <div class="nav-item" onclick="filterCat('DISASTER',this);closeSidebar()"><span class="nav-icon" style="color:var(--red)">◈</span> Desastres</div>
+      </div>
+      <hr class="sidebar-divider">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Sentimiento global</div>
+        <div class="sentiment-mini">
+          <div class="sent-label">ÍNDICE</div>
+          <div id="sidebar-sentiment" style="font-family:var(--font-mono);font-size:18px;font-weight:700;color:var(--amber)">—</div>
+          <div class="sent-bar" id="sidebar-sent-bar">
+            <div class="sent-seg" id="sb-pos" style="background:var(--green);width:33%"></div>
+            <div class="sent-seg" id="sb-neu" style="background:var(--muted);width:33%"></div>
+            <div class="sent-seg" id="sb-neg" style="background:var(--red);width:34%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content-area">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('latest',this)">▸ ÚLTIMAS</div>
+        <div class="tab" onclick="switchTab('trending',this)">▲ TENDENCIAS</div>
+        <div class="tab" onclick="switchTab('geo',this)">⊕ GEO</div>
+        <div class="tab" onclick="switchTab('briefing',this)">◎ BRIEFING</div>
+      </div>
+
+      <!-- FEED VIEW -->
+      <div class="view active" id="view-feed" style="display:flex">
+        <div class="feed-container" id="feed" style="flex:1">
+          <div class="feed-header">
+            <div class="feed-title">LIVE</div>
+            <div class="filter-pills" id="lang-pills">
+              <div class="pill active" onclick="filterLang('ALL',this)">TODOS</div>
+              <div class="pill" onclick="filterLang('EN',this)">EN</div>
+              <div class="pill" onclick="filterLang('ES',this)">ES</div>
+            </div>
+            <div class="load-btn" onclick="loadMoreNews()">↻ Actualizar</div>
+          </div>
+          <div id="loading-bar-wrap"><div class="loading-bar"></div></div>
+          <div id="news-list"></div>
+          <div class="feed-sentinel" id="feed-sentinel">· cargando más ·</div>
+        </div>
+        <div class="right-panel" id="right-panel">
+          <div class="rpanel-section">
+            <div class="rpanel-title">◈ MERCADOS <div class="rpanel-title-line"></div></div>
+            <div class="market-grid" id="market-grid"></div>
+            <button class="add-ticker-btn" onclick="showAddTicker()">+ Agregar ticker</button>
+            <div class="ticker-alert-row">
+              <input class="ticker-alert-input" id="ticker-alert-pct" type="number" placeholder="Alerta % cambio" min="0.1" step="0.1" max="20">
+              <button class="ticker-alert-btn" onclick="setTickerAlert()">SET</button>
+            </div>
+          </div>
+          <div class="rpanel-section">
+            <div class="rpanel-title">◉ SENTIMIENTO <div class="rpanel-title-line"></div></div>
+            <div class="sentiment-gauge">
+              <div class="gauge-ring" id="gauge-ring">
+                <svg viewBox="0 0 64 64" width="64" height="64">
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="#1c1c1e" stroke-width="6"/>
+                  <circle id="gauge-arc" cx="32" cy="32" r="26" fill="none" stroke="var(--amber)" stroke-width="6" stroke-dasharray="0 164" stroke-linecap="round"/>
+                </svg>
+                <div class="gauge-value" id="gauge-val">—</div>
+              </div>
+              <div class="gauge-label" id="gauge-label">CALCULANDO...</div>
+            </div>
+            <div class="sentiment-bars" id="sentiment-bars"></div>
+            <div style="margin-top:12px;font-family:var(--font-mono);font-size:9px;color:var(--text4);letter-spacing:0.08em;margin-bottom:6px">MAPA DE CALOR REGIONAL</div>
+            <div class="heatmap-grid" id="heatmap"></div>
+            <div style="margin-top:12px;font-family:var(--font-mono);font-size:9px;color:var(--text4);letter-spacing:0.08em;margin-bottom:6px">HISTÓRICO 7D</div>
+            <div class="chart-container" id="chart-container">
+              <svg class="chart-svg" id="sentiment-chart" height="60" viewBox="0 0 240 60"></svg>
+              <div class="chart-tooltip" id="chart-tooltip"></div>
+            </div>
+          </div>
+          <div class="rpanel-section">
+            <div class="rpanel-title">⚠ ALERTAS CLAVE <div class="rpanel-title-line"></div></div>
+            <div class="alert-list" id="alert-list"></div>
+            <div class="alert-add">
+              <input type="text" id="alert-input" placeholder="Keyword (ej: Fed, PEMEX...)" onkeydown="if(event.key==='Enter')addAlert()">
+              <button onclick="addAlert()">+</button>
+            </div>
+          </div>
+          <div class="rpanel-section">
+            <div class="rpanel-title">⊕ RSS FEEDS <div class="rpanel-title-line"></div></div>
+            <div class="rss-list" id="rss-list"></div>
+            <div class="rss-add">
+              <input type="text" id="rss-name" placeholder="Nombre">
+              <input type="text" id="rss-url" placeholder="URL RSS">
+              <button onclick="addRSS()">+ Agregar</button>
+            </div>
+          </div>
+          <div class="rpanel-section">
+            <div class="rpanel-title">⊕ GEO TIMELINE <div class="rpanel-title-line"></div></div>
+            <div class="geo-timeline" id="geo-timeline"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALENDAR VIEW -->
+      <div class="view" id="view-calendar">
+        <div class="calendar-view-wrap" id="calendar-wrap"></div>
+      </div>
+
+      <!-- SAVED VIEW -->
+      <div class="view" id="view-saved">
+        <div class="saved-grid" id="saved-grid"></div>
+      </div>
+
+      <!-- SETTINGS VIEW -->
+      <div class="view" id="view-settings" style="overflow-y:auto;flex:1">
+        <div class="settings-view">
+          <div class="settings-section">
+            <div class="settings-title">// CUENTA</div>
+            <div class="setting-row"><label class="setting-label">Usuario</label><input class="setting-input" id="set-user" type="text"></div>
+            <div class="setting-row"><label class="setting-label">Nueva contraseña</label><input class="setting-input" id="set-pass" type="password" placeholder="Dejar vacío para mantener"></div>
+            <div class="setting-row"><label class="setting-label">Confirmar contraseña</label><input class="setting-input" id="set-pass2" type="password"></div>
+            <button class="setting-btn" onclick="saveAccount()">Guardar cambios</button>
+            <div class="setting-msg" id="set-msg">✓ Guardado</div>
+            <button class="setting-btn danger" style="margin-left:8px" onclick="logout()">Cerrar sesión</button>
+          </div>
+          <div class="settings-section">
+            <div class="settings-title">// PREFERENCIAS</div>
+            <div class="toggle-row"><span class="toggle-label">Auto-actualizar feed (30s)</span><div class="toggle on" id="tog-refresh" onclick="toggleSetting(this,'autoRefresh')"></div></div>
+            <div class="toggle-row"><span class="toggle-label">EN primero</span><div class="toggle on" id="tog-en" onclick="toggleSetting(this,'enFirst')"></div></div>
+            <div class="toggle-row"><span class="toggle-label">Alertas de keywords</span><div class="toggle on" id="tog-alerts" onclick="toggleSetting(this,'alertsOn')"></div></div>
+            <div class="toggle-row"><span class="toggle-label">Modo compacto</span><div class="toggle" id="tog-compact" onclick="toggleSetting(this,'compact')"></div></div>
+            <div class="toggle-row"><span class="toggle-label">Mostrar ticker</span><div class="toggle on" id="tog-ticker" onclick="toggleSetting(this,'showTicker')"></div></div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-title">// FUENTES DE DATOS</div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--text4);line-height:2">
+              <div>◉ GDELT Project API</div>
+              <div>◉ NewsAPI.org</div>
+              <div>◉ Reuters RSS</div>
+              <div>◉ El Financiero RSS</div>
+              <div>◉ Expansión RSS</div>
+              <div>◉ BBC World RSS</div>
+              <div>◉ Bloomberg (vía proxy)</div>
+              <div>◉ Feeds RSS personalizados</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="statusbar">
+      <div class="status-item"><div class="status-dot live"></div> LIVE</div>
+      <span class="status-sep">|</span>
+      <div class="status-item" id="status-count">0 artículos</div>
+      <span class="status-sep">|</span>
+      <div class="status-item" id="status-alerts">0 alertas</div>
+      <span class="status-sep">|</span>
+      <div class="status-item" id="status-rss">0 RSS</div>
+      <span class="status-sep">|</span>
+      <div class="status-item" style="margin-left:auto;color:var(--accent2)" id="status-last">Última actualización: —</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD TICKER -->
+<div class="modal-overlay" id="modal-ticker">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Agregar Ticker</div>
+    <button class="modal-close" onclick="closeModal('modal-ticker')">✕</button>
+    <div class="setting-row"><label class="setting-label">Símbolo</label><input class="setting-input" id="ticker-sym" type="text" placeholder="AMXB.MX, AAPL, BTC..."></div>
+    <div class="setting-row"><label class="setting-label">Nombre</label><input class="setting-input" id="ticker-name" type="text" placeholder="América Móvil"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="setting-btn" onclick="addCustomTicker()" style="flex:1">Agregar</button>
+      <button class="setting-btn" onclick="closeModal('modal-ticker')" style="flex:1">Cancelar</button>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:9px;color:var(--text4);margin-top:12px;line-height:1.8">BVMX: agregar .MX (ej: CEMEXCPO.MX) · NYSE/NASDAQ: símbolo estándar</div>
+  </div>
+</div>
+
+<!-- MODAL: DEEP READ -->
+<div class="modal-overlay" id="modal-deepread">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-deepread')">✕</button>
+    <div id="deepread-content"></div>
+  </div>
+</div>
+
+<!-- MODAL: CALENDAR EVENT -->
+<div class="modal-overlay" id="modal-cal-event">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('modal-cal-event')">✕</button>
+    <div id="cal-event-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ======== STATE ========
+let state={
+  user:{name:'TEMOATZIN',pass:'temoatzin'},
+  news:[],saved:[],
+  alerts:['México','Fed','PEMEX','petróleo','crypto'],
+  rss:[
+    {name:'Reuters',url:'https://feeds.reuters.com/reuters/topNews'},
+    {name:'El Financiero',url:'https://www.elfinanciero.com.mx/arc/outboundfeeds/rss/'},
+    {name:'BBC World',url:'http://feeds.bbci.co.uk/news/world/rss.xml'}
+  ],
+  tickers:[
+    {sym:'S&P500',price:5847.23,chg:+0.42,base:5847.23},
+    {sym:'USD/MXN',price:17.24,chg:-0.18,base:17.24},
+    {sym:'BTC',price:107240,chg:+2.31,base:107240},
+    {sym:'PETRÓLEO',price:83.47,chg:-0.73,base:83.47},
+    {sym:'ORO',price:2389,chg:+0.91,base:2389},
+    {sym:'AMXB.MX',price:14.82,chg:+1.2,base:14.82},
+    {sym:'NASDAQ',price:19204,chg:+0.61,base:19204},
+    {sym:'ETH',price:3812,chg:+1.87,base:3812},
+    {sym:'EUR/USD',price:1.084,chg:-0.09,base:1.084},
+  ],
+  tickerAlertPct:null,
+  currentCat:'ALL',currentLang:'ALL',currentTab:'latest',currentView:'feed',
+  page:0,loading:false,
+  settings:{autoRefresh:true,enFirst:true,alertsOn:true,compact:false,showTicker:true},
+  sentimentData:{},alertCounts:{},
+  calendarDate:new Date(),
+  sentimentHistory:[]
+};
+
+// ======== NEWS DB (80 articles) ========
+const NEWS_DB=[
+  // FINANCE
+  {id:1,title:"Federal Reserve mantiene tasas; señala recorte probable en septiembre ante datos mixtos de inflación",cat:"FINANCE",src:"Reuters",time:2,lang:"EN",tone:"NEU",url:"https://reuters.com",summary:"La Reserva Federal de EE.UU. votó por unanimidad mantener la tasa de fondos federales en el rango actual, mientras los funcionarios esperan mayor claridad sobre la inflación antes de recortar.",points:["Tasa de fondos federales se mantiene sin cambios","Votos de 11-1, un disidente prefería recortar ahora","IPC núcleo cayó a 3.1%, acercándose al objetivo del 2%","Mercados esperan 2 recortes para finales de 2025"],impact:"El dólar se debilitó ligeramente ante los comentarios dovish. Mercados de bonos registraron alzas. El peso mexicano se fortaleció a 17.10."},
+  {id:2,title:"Banxico mantiene tasa en 8.5% y señala posibles recortes para el tercer trimestre de 2025",cat:"FINANCE",src:"El Financiero",time:5,lang:"ES",tone:"NEU",url:"https://elfinanciero.com.mx",summary:"La Junta de Gobierno del Banco de México decidió por unanimidad mantener el objetivo para la Tasa de Interés Interbancaria a un día en un nivel de 8.5%.",points:["Tasa se mantiene en 8.5% por cuarta reunión consecutiva","Inflación general se ubica en 4.1%, por encima del objetivo","Economía muestra resiliencia con crecimiento de 1.8%","Posibles recortes de 25pb en Q3 si inflación sigue bajando"],impact:"El peso reaccionó positivamente. Analistas esperan inicio de ciclo de relajamiento monetario en agosto 2025."},
+  {id:3,title:"IMF eleva pronóstico de crecimiento global a 3.4% impulsado por mercados emergentes",cat:"FINANCE",src:"Reuters",time:10,lang:"EN",tone:"POS",url:"https://reuters.com",summary:"El Fondo Monetario Internacional revisó al alza sus proyecciones de crecimiento mundial, citando la fortaleza de economías emergentes como India, México y Vietnam.",points:["Crecimiento global 2025: 3.4% vs 3.1% previo","India lidera con 6.8% de crecimiento proyectado","México revisado a 2.1% desde 1.8% anterior","Riesgos principales: inflación persistente y tensiones geopolíticas"],impact:"Perspectivas positivas para activos de mercados emergentes. El MSCI EM registró ganancias del 1.2% tras el reporte."},
+  {id:4,title:"Inflación en eurozona cae a 2.1%, cerca del objetivo del BCE por primera vez desde 2021",cat:"FINANCE",src:"FT",time:15,lang:"EN",tone:"POS",url:"https://ft.com",summary:"La inflación en la zona euro continuó su descenso, acercándose al objetivo del 2% del Banco Central Europeo, lo que abre la puerta a nuevos recortes de tasas.",points:["IPC eurozona: 2.1% en mayo vs 2.4% en abril","Alemania registró inflación de 1.9%, primera vez bajo 2% en 3 años","BCE podría recortar tasas dos veces más en 2025","España con inflación de 2.8% sigue por encima del promedio"],impact:"El euro se fortaleció ante expectativas de menor divergencia con la Fed. Bonos europeos subieron."},
+  // MARKETS
+  {id:5,title:"Bitcoin supera los $107,000 dólares impulsado por demanda institucional y ETFs",cat:"MARKETS",src:"Bloomberg",time:8,lang:"EN",tone:"POS",url:"https://bloomberg.com",summary:"Bitcoin alcanzó nuevos máximos históricos superando los $107,000, impulsado por flujos masivos hacia ETFs de bitcoin al contado y adopción corporativa acelerada.",points:["BTC alcanzó $107,450 antes de consolidar en $106,200","ETFs de bitcoin registraron $890M en entradas netas esta semana","MicroStrategy compró 2,500 BTC adicionales por $265M","Dominancia de BTC subió a 58.3% del mercado cripto total"],impact:"Altcoins reaccionaron con ganancias del 5-15%. El sector cripto añadió $180B en capitalización de mercado en 24 horas."},
+  {id:6,title:"S&P 500 cierra sobre 5,850 por tercera sesión consecutiva en medio de optimismo de ganancias",cat:"MARKETS",src:"WSJ",time:14,lang:"EN",tone:"POS",url:"https://wsj.com",summary:"El S&P 500 extendió su racha alcista cerrando sobre el nivel psicológico de 5,850 puntos por tercera jornada, impulsado por resultados corporativos mejores a lo esperado.",points:["S&P 500 +0.4%, cierra en 5,862","Nvidia subió 4.2% tras forecast de ingresos récord","Sector tecnológico lideró con +0.8%","Volumen operado por debajo del promedio de 30 días"],impact:"La racha alcista acumula 8 sesiones consecutivas sin caída mayor al 1%. El RSI sugiere condiciones de sobrecompra a corto plazo."},
+  {id:7,title:"Tesla sube 8% tras resolución del recall del Cybertruck y presentación del Model Y renovado",cat:"MARKETS",src:"CNBC",time:22,lang:"EN",tone:"POS",url:"https://cnbc.com",summary:"Las acciones de Tesla repuntaron con fuerza tras anunciar la resolución completa del recall del Cybertruck y un refresh significativo del Model Y con mayor autonomía.",points:["TSLA cerró en $285.40, ganancia de 8.1% en la jornada","Recall del Cybertruck afectó 3,200 unidades, corregido por OTA","Model Y 2026 tendrá autonomía de 370 millas y nuevo interior","Producción en Giga México confirmada para Q2 2026"],impact:"La capitalización de Tesla aumentó en $78B en un día. Los bull cases apuntan a $350 si se confirma la expansión en México."},
+  {id:8,title:"Cobre alcanza máximo histórico de $10,200/ton impulsado por demanda de baterías EV",cat:"MARKETS",src:"Bloomberg",time:30,lang:"EN",tone:"POS",url:"https://bloomberg.com",summary:"El cobre spot en la LME alcanzó niveles récord ante la confluencia de menor producción en Chile y Perú con demanda disparada por la electrificación del transporte global.",points:["Cobre LME: $10,247/ton, nuevo máximo histórico","Chile y Perú reportan 8% menos producción vs 2024","Demanda de EVs requiere 4x más cobre que autos convencionales","Inventarios en mínimos de 3 años en LME, SHFE y COMEX"],impact:"Las mineras de cobre como Freeport y Southern Copper subieron 6-9%. México como productor emergente se beneficia."},
+  {id:9,title:"Apple reporta ingresos récord de $120B y sube dividendo 15% en resultados trimestrales",cat:"MARKETS",src:"Bloomberg",time:38,lang:"EN",tone:"POS",url:"https://bloomberg.com",summary:"Apple superó todas las expectativas con ingresos históricos en el trimestre de abril-junio, impulsados por el lanzamiento del iPhone 16 con chips Apple Intelligence.",points:["Ingresos Q3 FY25: $120B vs $115B esperado","EPS: $1.89 vs $1.74 consenso","Servicios alcanzaron $25.4B (+17% YoY), nuevo récord","Dividendo trimestral sube a $0.29/acción, recompras de $110B"],impact:"Las acciones de Apple subieron 3.5% en after-hours, impulsando el Nasdaq futuros. Capitalización rozó los $3.7 trillones."},
+  // GEOPOLITICS
+  {id:10,title:"Tensiones China-Taiwan se intensifican tras ejercicios militares cerca del estrecho",cat:"GEOPOLITICS",src:"Reuters",time:12,lang:"EN",tone:"CRIT",url:"https://reuters.com",summary:"El Ejército Popular de Liberación de China realizó ejercicios militares a gran escala cerca del Estrecho de Taiwan, incluyendo simulacros de bloqueo, elevando tensiones al nivel más alto en años.",points:["PLA desplegó 40 buques y 200 aeronaves cerca del estrecho","Taiwán activó sistemas de misiles y puso fuerzas en alerta máxima","EE.UU. envió portaaviones USS Ronald Reagan a la región","TSMC confirma planes de contingencia para operaciones fuera de Taiwan"],impact:"Los mercados asiáticos cayeron 2-4%. Los semiconductores corrieron el mayor riesgo. TSMC bajó 5.8% en ADRs."},
+  {id:11,title:"Conflicto en el Mar Rojo: ataques Houthi reanudados amenazan rutas de comercio global",cat:"GEOPOLITICS",src:"BBC",time:20,lang:"EN",tone:"CRIT",url:"https://bbc.com",summary:"Los Houthis de Yemen reanudaron sus ataques contra buques comerciales en el Mar Rojo, causando que el 90% del tráfico marítimo por Suez sea desviado al Cabo de Buena Esperanza.",points:["3 buques atacados en la última semana en el Mar Rojo","El desvío por el Cabo añade 14 días y $1M por viaje","Las tarifas de contenedores Asia-Europa subieron 180% en 6 meses","Reservas de petróleo del Reino Unido caen a mínimos de 5 años"],impact:"El petróleo Brent subió 2.1%. Los fletes globales en máximos. Las cadenas de suministro europeas bajo presión severa."},
+  {id:12,title:"Corea del Norte prueba ICBM con capacidad para alcanzar la Costa Oeste de EE.UU.",cat:"GEOPOLITICS",src:"BBC",time:28,lang:"EN",tone:"CRIT",url:"https://bbc.com",summary:"Pyongyang realizó su prueba de misil más ambiciosa, disparando un ICBM que voló 6,600 km antes de caer en el Mar de Japón, lo que la ONU condenó enérgicamente.",points:["El ICBM Hwasong-18 tiene alcance estimado de 15,000 km","Consejo de Seguridad de la ONU convocó reunión de emergencia","Japón y Corea del Sur activaron protocolos de alerta","China y Rusia bloquearon resolución de sanciones en la ONU"],impact:"El Won surcoreano y el Yen cayeron. Los activos refugio como el oro y el yen se fortalecieron."},
+  {id:13,title:"Negociaciones de paz Rusia-Ucrania colapsan nuevamente; ambas partes rechazan condiciones",cat:"GEOPOLITICS",src:"AP",time:35,lang:"EN",tone:"CRIT",url:"https://apnews.com",summary:"Las conversaciones de paz mediadas por Turquía y China terminaron sin acuerdo tras solo dos días, con Ucrania rechazando cualquier cesión territorial y Rusia insistiendo en neutralidad.",points:["Ucrania rechazó propuesta de control ruso sobre 4 regiones ocupadas","Rusia exige garantías de no adhesión de Ucrania a la OTAN","China propuso 'pausa humanitaria' de 60 días como paso inicial","El conflicto entró en el mes 40 sin señales claras de resolución"],impact:"Europa anunció nuevo paquete de ayuda de €20B para Ucrania. Las perspectivas de paz se alejaron significativamente."},
+  {id:14,title:"Brasil y Argentina chocan sobre términos del acuerdo Mercosur-UE en cumbre regional",cat:"GEOPOLITICS",src:"Reuters",time:45,lang:"EN",tone:"NEG",url:"https://reuters.com",summary:"La cumbre del Mercosur terminó con tensiones visibles entre las dos mayores economías del bloque sobre los términos del histórico acuerdo comercial con la Unión Europea.",points:["Lula insiste en protección agrícola adicional para Brasil","Milei presiona por liberalización inmediata sin salvaguardas","El acuerdo Mercosur-UE lleva 25 años en negociación","Uruguay y Paraguay apoyan posición argentina de apertura rápida"],impact:"El acuerdo podría beneficiar a México como hub de reexportación hacia Europa si se firma. El real brasileño cayó 0.8%."},
+  // MEXICO
+  {id:15,title:"México supera a China como principal socio comercial de Estados Unidos en mayo 2025",cat:"MEXICO",src:"El Financiero",time:18,lang:"ES",tone:"POS",url:"https://elfinanciero.com.mx",summary:"México consolidó su posición como el principal socio comercial de Estados Unidos por noveno mes consecutivo, con un comercio bilateral que alcanzó $73.2B en mayo.",points:["Comercio bilateral México-EE.UU.: $73.2B en mayo, +8.3% YoY","Exportaciones mexicanas de manufactura avanzada crecen 15%","Nearshoring impulsó 340 nuevas plantas industriales en 2024","El sector automotriz representa el 32% del comercio bilateral"],impact:"El peso se fortaleció. Los bonos M10 mexicanos tuvieron la mayor demanda extranjera en 3 años. Perspectivas del IGBMV positivas."},
+  {id:16,title:"PEMEX reporta caída del 12% en producción de crudo durante el primer semestre de 2025",cat:"MEXICO",src:"Expansión",time:25,lang:"ES",tone:"NEG",url:"https://expansion.mx",summary:"Petróleos Mexicanos registró su menor producción de crudo en décadas durante el primer semestre, agravando las preocupaciones sobre las finanzas de la empresa.",points:["Producción: 1.57 Mbpd vs 1.79 Mbpd en H1 2024, -12.3%","El campo Ku-Maloob-Zaap continúa en declive acelerado","PEMEX registró deuda neta de $98.2B USD","Gobierno mexicano transfirió $7.5B adicionales para operaciones"],impact:"La producción en declive reduce los ingresos del gobierno federal estimados en 15%. S&P mantuvo calificación BB con perspectiva negativa."},
+  {id:17,title:"Tren Maya supera 2 millones de pasajeros en su primer año completo de operación",cat:"MEXICO",src:"Excélsior",time:32,lang:"ES",tone:"POS",url:"https://excelsior.com.mx",summary:"El Tren Maya, el megaproyecto ferroviario más ambicioso de México en décadas, alcanzó los 2 millones de pasajeros transportados en su primer año completo de servicio.",points:["2.1 millones de pasajeros en los primeros 12 meses de operación completa","Ingresos propios por $1.2B pesos, por debajo del pronóstico","Turismo en zona maya creció 18% interanual","Comunidades indígenas reclaman compensaciones pendientes por $340M"],impact:"El turismo en Yucatán y Quintana Roo batió récords. Sin embargo, el costo total del proyecto superó los $24B USD, 3x el presupuesto original."},
+  {id:18,title:"Peso mexicano alcanza 17.10 por dólar impulsado por datos positivos de comercio exterior",cat:"MEXICO",src:"Reuters",time:40,lang:"ES",tone:"POS",url:"https://reuters.com",summary:"El peso mexicano se fortaleció a niveles de 17.10 por dólar, beneficiado por el superávit comercial récord y el diferencial de tasas favorable frente al dólar.",points:["USD/MXN: 17.10, mínimo de 6 semanas","Superávit comercial mayo: $2.3B, el mayor en 18 meses","Remesas alcanzaron $5.8B en mayo, nuevo récord mensual","IPC de la BMV sube 0.9% acompañando el fortalecimiento"],impact:"El carry trade sigue atractivo con diferencial de 650pb frente a la Fed. La apreciación presiona a exportadores pero beneficia importaciones."},
+  {id:19,title:"Nuevo aeropuerto Felipe Ángeles (AIFA) registra 4.2 millones de pasajeros en 2025",cat:"MEXICO",src:"El Universal",time:48,lang:"ES",tone:"NEU",url:"https://eluniversal.com.mx",summary:"El Aeropuerto Internacional Felipe Ángeles superó por primera vez los 4 millones de pasajeros anuales, aunque sigue muy lejos de su capacidad instalada.",points:["4.2M pasajeros en lo que va de 2025, +35% vs periodo anterior","Aerolíneas Volaris, VivaAerobus y Aeroméxico sirven 22 destinos","Saturación del NAICM alcanzó el 98% de capacidad","Costo de operación del AIFA por pasajero es 4x más alto que NAICM"],impact:"El gobierno presiona para mover más vuelos al AIFA. Las aerolíneas resisten por menor demanda de pasajeros en la zona norte de la CDMX."},
+  {id:20,title:"Amazon Web Services confirma nueva región de datos en México para Q1 2026",cat:"MEXICO",src:"Expansión",time:55,lang:"ES",tone:"POS",url:"https://expansion.mx",summary:"Amazon Web Services anunció oficialmente la apertura de su primera región de infraestructura en México, posicionando al país como hub tecnológico de América Latina.",points:["AWS invertirá $5B USD en infraestructura en México","La región México operará desde dos zonas de disponibilidad","Creará 15,000 empleos directos e indirectos estimados","Google Cloud y Microsoft Azure ya operan regiones en México"],impact:"México consolida su liderazgo como destino de inversión tecnológica en LATAM. El sector TI podría crecer 25% en los próximos 3 años."},
+  // TECH
+  {id:21,title:"Nvidia presenta arquitectura Blackwell Ultra GPU con 10x mejora en inferencia AI",cat:"TECH",src:"The Verge",time:6,lang:"EN",tone:"POS",url:"https://theverge.com",summary:"Nvidia anunció su próxima generación de GPUs para centros de datos con capacidades de inferencia sin precedentes, ampliando su dominio en el mercado de chips para IA.",points:["Blackwell Ultra ofrece 1.5 petaFLOPS de rendimiento FP8","Eficiencia energética mejorada en 4x vs arquitectura Hopper","Sistemas DGX B300 disponibles para pedidos desde Q3 2025","TSMC fabrica con proceso de 3nm de segunda generación"],impact:"Las acciones de NVDA subieron 4.2% tras el anuncio. AMD y Intel perdieron cuota de mercado teórica. Demanda proyectada supera capacidad de TSMC."},
+  {id:22,title:"OpenAI lanza GPT-5 con razonamiento multimodal y velocidad 10x superior",cat:"TECH",src:"TechCrunch",time:16,lang:"EN",tone:"POS",url:"https://techcrunch.com",summary:"OpenAI sorprendió a la industria con el lanzamiento de GPT-5, que establece nuevos benchmarks en razonamiento matemático, código y comprensión visual.",points:["GPT-5 supera al 95% de humanos en bar exam y SAT matemáticas","Velocidad de respuesta 10x superior a GPT-4 Turbo","Ventana de contexto de 1 millón de tokens disponible en API","Precio reducido 70% vs GPT-4 para desarrolladores"],impact:"Microsoft (socio principal) subió 3.2%. Google aceleró lanzamiento de Gemini Ultra 2.0. La competencia en IA generativa se intensificó."},
+  {id:23,title:"EU aprueba el Acta de IA con plazos de cumplimiento escalonados hasta 2027",cat:"TECH",src:"Euronews",time:24,lang:"EN",tone:"NEU",url:"https://euronews.com",summary:"El Parlamento Europeo promulgó oficialmente el Acta de Inteligencia Artificial de la UE, el marco regulatorio más comprehensivo del mundo para sistemas de IA.",points:["Sistemas de IA de 'alto riesgo' requieren certificación obligatoria","Multas de hasta €35M o 7% de facturación global por incumplimiento","Modelos de propósito general como GPT deben documentar datos de entrenamiento","Plazo de implementación escalonado: 6, 12 y 24 meses"],impact:"Las empresas de IA europeas ganaron competidores ventaja regulatoria. Microsoft, Google y Meta ajustan operaciones en Europa para cumplir."},
+  {id:24,title:"SpaceX logra inserción orbital completa en 9° vuelo de prueba de Starship",cat:"TECH",src:"Space.com",time:42,lang:"EN",tone:"POS",url:"https://space.com",summary:"Starship de SpaceX completó su misión más exitosa hasta ahora, logrando inserción orbital completa y aterrizaje suave del cohete propulsor en la Torre Mechazilla.",points:["Starship alcanzó órbita baja terrestre por primera vez","El Super Heavy aterizó en Mechazilla en Boca Chica con precisión de 1m","La misión duró 52 minutos antes del amerizaje controlado de Ship","NASA confirmó que el cronograma de HLS para la luna se mantiene"],impact:"La capacidad de Starship para reutilización completa podría reducir costos de lanzamiento a $10/kg a órbita, revolucionando el sector espacial."},
+  // CRYPTO
+  {id:25,title:"Ethereum supera los $3,800 tras aprobación de ETF de ETH al contado en EE.UU.",cat:"CRYPTO",src:"CoinDesk",time:9,lang:"EN",tone:"POS",url:"https://coindesk.com",summary:"Ethereum repuntó con fuerza ante la aprobación de la SEC de los primeros ETFs de Ethereum al contado, replicando el catalizador que disparó a Bitcoin meses atrás.",points:["ETH subió de $3,200 a $3,850 en 48 horas (+20%)","SEC aprobó ETFs de 8 emisores incluyendo BlackRock y Fidelity","Flujos el primer día: $320M en entradas netas","Gas fees en Ethereum bajaron por alta actividad en Layer 2s"],impact:"Altcoins relacionadas con el ecosistema ETH subieron 15-40%. El total del mercado cripto superó $3.5 trillones."},
+  {id:26,title:"El Salvador reporta ganancias de $40M en reservas de Bitcoin tras compra promedio de $43K",cat:"CRYPTO",src:"Bloomberg",time:19,lang:"EN",tone:"POS",url:"https://bloomberg.com",summary:"El Salvador, el primer país en adoptar Bitcoin como moneda de curso legal, reportó ganancias no realizadas de $40M en su tesorería de Bitcoin acumulada desde 2021.",points:["El Salvador tiene 5,816 BTC en tesorería valuados en $623M","Precio promedio de compra: $43,800 por BTC","Las ganancias no realizadas superan el 40% de la inversión original","FMI presionó para eliminar el Bitcoin como moneda de curso legal"],impact:"Varios países latinoamericanos estudian el modelo de reservas de Bitcoin de El Salvador. El FMI mantiene presión pero desembols un préstamo de $1.4B."},
+  {id:27,title:"Binance lanza plataforma de trading de RWA (Real World Assets) con tokenización de bonos del Tesoro",cat:"CRYPTO",src:"CoinTelegraph",time:29,lang:"EN",tone:"NEU",url:"https://cointelegraph.com",summary:"Binance presentó su plataforma de Real World Assets, permitiendo tokenizar y operar bonos del Tesoro de EE.UU., acciones y materias primas en blockchain.",points:["Binance RWA lanza con $2B en activos tokenizados el primer día","Los T-Bills tokenizados ofrecen rendimiento de 5.1% APY en USDC","Disponible en 45 países, excluyendo EE.UU. y algunas jurisdicciones EU","BlackRock fue socio fundador con $500M en T-Bills tokenizados"],impact:"El mercado de RWA supera los $15B en activos tokenizados. Los bancos tradicionales enfrentan presión competitiva en custodia de activos."},
+  // IA/AI
+  {id:28,title:"Google DeepMind desarrolla IA que resuelve problemas matemáticos de nivel olimpiada",cat:"IA",src:"Nature",time:11,lang:"EN",tone:"POS",url:"https://nature.com",summary:"DeepMind publicó en Nature su modelo AlphaProof, capaz de resolver 4 de 6 problemas de la Olimpiada Internacional de Matemáticas 2025, alcanzando nivel de medalla de plata.",points:["AlphaProof resolvió 4/6 problemas IMO 2025 con demostraciones formales","El modelo usa un enfoque híbrido de búsqueda simbólica y LLM","Cada solución fue verificada formalmente en el sistema Lean 4","Tardó 3 días en resolver problemas que humanos resuelven en horas"],impact:"Marca un hito en el razonamiento matemático formal de IA. Implicaciones para verificación de software, descubrimiento científico y ciberseguridad."},
+  {id:29,title:"Anthropic lanza Claude 4 con capacidades de agente autónomo para tareas de semanas",cat:"IA",src:"TechCrunch",time:21,lang:"EN",tone:"POS",url:"https://techcrunch.com",summary:"Anthropic presentó Claude 4, su modelo más capaz hasta ahora, con la capacidad de ejecutar proyectos complejos de manera autónoma por periodos de días o semanas.",points:["Claude 4 puede ejecutar proyectos autónomos de hasta 2 semanas sin intervención","Integración nativa con más de 50 herramientas y APIs empresariales","Disponible via API y en Claude.ai Pro a $20/mes","Benchmark de seguridad más alto de la industria según evaluaciones de terceros"],impact:"La competencia entre OpenAI, Google y Anthropic se intensifica. Enterprise AI proyecta crecimiento a $150B para 2026."},
+  {id:30,title:"China presenta Kimi k1.5, modelo de IA que supera a GPT-4 en benchmarks clave",cat:"IA",src:"MIT Tech Review",time:36,lang:"EN",tone:"NEU",url:"https://technologyreview.com",summary:"La startup china Moonshot AI presentó Kimi k1.5, un modelo de lenguaje que superó a GPT-4 en varios benchmarks de razonamiento y comprensión del lenguaje.",points:["Kimi k1.5 supera a GPT-4 en MMLU (+2.3%), HumanEval (+5.1%)","Entrenado con datos en chino, inglés, código y matemáticas","Disponible via API con precios competitivos vs OpenAI","Fue desarrollado con solo 1/10 del presupuesto de modelos occidentales similares"],impact:"Refuerza la narrativa de que China cierra la brecha en IA. EE.UU. discute nuevas restricciones a exportación de chips de IA a China."},
+  // ENERGY
+  {id:31,title:"Precios del petróleo caen 2.3% ante señales de la OPEC+ de aumentar producción en Q3",cat:"ENERGY",src:"Reuters",time:13,lang:"EN",tone:"NEG",url:"https://reuters.com",summary:"El crudo Brent cayó $1.91 hasta $83.47 el barril después de que fuentes de la OPEC+ señalaron que el grupo podría comenzar a revertir recortes de producción en el tercer trimestre.",points:["Brent -2.3%, cierra en $83.47/barril","WTI -2.1%, cierra en $79.85/barril","Arabia Saudita y EAU presionan por aumento de cuotas","Inventarios de EE.UU. subieron 3.2M barriles, más de lo esperado"],impact:"Las acciones de petroleras como Exxon y Shell cayeron 1.5-2%. El sector energético fue el más débil del S&P 500. Precio favorable para inflación."},
+  {id:32,title:"Arabia Saudita lanza el proyecto de hidrógeno verde más grande del mundo por $500B",cat:"ENERGY",src:"Bloomberg",time:23,lang:"EN",tone:"POS",url:"https://bloomberg.com",summary:"Arabia Saudita anunció el mayor proyecto de hidrógeno verde del mundo en la ciudad futurista de NEOM, con capacidad para producir 1.2 millones de toneladas anuales.",points:["NEOM Green Hydrogen Project: $500B de inversión total","Capacidad: 1.2M toneladas de H2 verde/año cuando esté completo","Usará 4GW de energía solar y eólica para electrólisis","Primeras exportaciones proyectadas para 2027 hacia Europa y Japón"],impact:"El proyecto marca un punto de inflexión en la transición energética de Medio Oriente. El mercado global del hidrógeno proyecta $300B para 2030."},
+  {id:33,title:"OPEC+ acuerda mantener recortes actuales de producción hasta finales de 2025",cat:"ENERGY",src:"Reuters",time:37,lang:"EN",tone:"NEU",url:"https://reuters.com",summary:"La alianza OPEC+ votó en su reunión ministerial de junio por mantener los recortes de producción actuales de 3.66 millones de barriles diarios hasta diciembre.",points:["Recortes de 3.66 Mbpd se mantienen hasta diciembre 2025","Rusia cumplirá con sus cuotas comprometiéndose a recortes compensatorios","Irak y Kazakhstan recibieron advertencias por sobreproducción","El próximo ajuste se decidirá en la reunión de noviembre"],impact:"La decisión estabilizó el precio del Brent en el rango $82-88. Los productores de shale de EE.UU. se benefician del precio sostenido."},
+  // SALUD
+  {id:34,title:"OMS declara el fin oficial de la pandemia de mpox como emergencia de salud pública global",cat:"SALUD",src:"AP",time:17,lang:"EN",tone:"POS",url:"https://apnews.com",summary:"La Organización Mundial de la Salud levantó la declaración de emergencia de salud pública internacional (PHEIC) por mpox, tras 8 meses de declive sostenido en casos globales.",points:["Casos globales de mpox cayeron 94% en los últimos 6 meses","Más de 45M de dosis de vacuna administradas en África","El virus sigue siendo endémico en la cuenca del Congo (RDC)","OMS mantiene monitoreo activo y capacidad de respuesta"],impact:"Los mercados de valores de empresas de vacunas mpox cayeron 8-15%. Los recursos de salud pública se redistribuyen hacia tuberculosis y malaria."},
+  {id:35,title:"Nuevo medicamento de Ozempic de Novo Nordisk mostró pérdida de peso del 22% en ensayo fase 3",cat:"SALUD",src:"Reuters",time:27,lang:"EN",tone:"POS",url:"https://reuters.com",summary:"Un medicamento sucesor del popular Ozempic de Novo Nordisk demostró una pérdida de peso promedio del 22% en el ensayo clínico de fase 3 más grande realizado para obesidad.",points:["CagriSema logró -22% de peso vs -12% de semaglutida (Ozempic)","Ensayo con 3,400 pacientes durante 68 semanas","Reducción adicional de riesgo cardiovascular del 28%","Precio estimado: $1,200/mes, vs $1,400 de Ozempic"],impact:"Novo Nordisk subió 7.2% en bolsa. El mercado global de medicamentos para obesidad proyecta $200B para 2030. Eli Lilly (competidor) bajó 3%."},
+  {id:36,title:"Brote de dengue en México superó 120,000 casos en 2025, peor en una década",cat:"SALUD",src:"El Universal",time:43,lang:"ES",tone:"NEG",url:"https://eluniversal.com.mx",summary:"México registra su peor brote de dengue en más de diez años, con más de 120,000 casos confirmados a junio de 2025, impulsado por condiciones climáticas extremas.",points:["120,400 casos de dengue confirmados en México, +180% vs 2024","Estados más afectados: Jalisco, Veracruz, Oaxaca, Guerrero y Chiapas","42 muertes confirmadas, autoridades temen subregistro importante","IMSS y SSa activaron plan de respuesta adicional en 12 estados"],impact:"El turismo en zonas costeras podría resentirse. El sistema de salud enfrenta presión adicional. Fumigaciones y control vectorial se intensifican."},
+  // CLIMA
+  {id:37,title:"Inundaciones en Bangladesh desplazan a 500,000 personas en el peor monzón en 50 años",cat:"CLIMA",src:"BBC",time:26,lang:"EN",tone:"CRIT",url:"https://bbc.com",summary:"Las peores lluvias monzónicas en medio siglo causaron inundaciones catastróficas en Bangladesh, con ríos desbordados en 22 de 64 distritos y cientos de miles desplazados.",points:["500,000 personas evacuadas de zonas de inundación","Al menos 68 muertos, cientos desaparecidos","El río Jamuna superó el nivel histórico de inundación en 3.2 metros","Cultivos de arroz destruidos en 400,000 hectáreas"],impact:"Bangladesh solicitó asistencia internacional. La seguridad alimentaria de millones está en riesgo. El gobierno declaró estado de desastre nacional."},
+  {id:38,title:"Incendio forestal en Jalisco forzó evacuación de 3,000 residentes cerca de Guadalajara",cat:"CLIMA",src:"AP",time:34,lang:"EN",tone:"NEG",url:"https://apnews.com",summary:"Un incendio forestal de gran magnitud en las montañas al oeste de Guadalajara obligó a la evacuación preventiva de miles de residentes y amenazó comunidades rurales.",points:["3,200 personas evacuadas de 8 comunidades en la Sierra de Quila","El incendio consumió 15,000 hectáreas de bosque en 4 días","Protección Civil de Jalisco desplegó 340 brigadistas y 2 aviones cisterna","Causa probable: quema agrícola no controlada durante ola de calor"],impact:"La temporada de incendios 2025 es la más severa en Jalisco en 15 años. Las pérdidas en biodiversidad son significativas en una zona de alta endemicidad."},
+  {id:39,title:"COP30 en Belém: países emergentes exigen $500B anuales de financiamiento climático",cat:"CLIMA",src:"FT",time:52,lang:"EN",tone:"NEG",url:"https://ft.com",summary:"La cumbre COP30 arrancó con tensiones entre el Norte y Sur global sobre el financiamiento climático, con países en desarrollo exigiendo compromisos vinculantes de $500B anuales.",points:["G77 exige $500B/año vs oferta actual de $100B de países ricos","Brasil como anfitrión propone mecanismo de deuda climática","EE.UU. y UE ofrecen $200B vinculando acciones de mitigación","China se posiciona como líder de países en desarrollo en negociaciones"],impact:"Las negociaciones en Belém podrían redefinir el financiamiento climático global. Los bonos verdes tuvieron demanda récord esta semana."},
+  // SEGURIDAD
+  {id:40,title:"Ciberataque masivo a infraestructura crítica de varios países europeos atribuido a grupo estatal",cat:"SEGURIDAD",src:"Reuters",time:31,lang:"EN",tone:"CRIT",url:"https://reuters.com",summary:"Un ciberataque coordinado interrumpió sistemas de energía, agua y telecomunicaciones en Alemania, Francia y Polonia, con agencias de seguridad apuntando a un actor estatal.",points:["Ataques afectaron redes eléctricas en 3 países simultáneamente","Hospitales en Frankfurt y Varsovia recurrieron a generadores de emergencia","El grupo APT44 (Sandworm, vinculado a Rusia) bajo sospecha principal","NATO activó mecanismo de respuesta cibernética colectiva"],impact:"La ENISA (agencia de ciberseguridad de la UE) publicó alerta de máximo nivel. La inversión en ciberseguridad se aceleró en todo el continente."},
+  {id:41,title:"México: Autoridades desmantelan red de tráfico de fentanilo con vínculos a Cártel Jalisco",cat:"SEGURIDAD",src:"El Universal",time:44,lang:"ES",tone:"NEG",url:"https://eluniversal.com.mx",summary:"Operativo conjunto de la FGR y DEA resultó en la detención de 23 personas vinculadas a la red de distribución de fentanilo del Cártel Jalisco Nueva Generación en cuatro estados.",points:["23 detenidos, 18 buscados en alerta roja en México y EE.UU.","Decomisadas 450 kg de fentanilo con valor de $45M en la calle","Operativo coordinado entre FGR, DEA y autoridades estatales","El CJNG controla el 60% del fentanilo que llega a EE.UU. según la DEA"],impact:"El decomiso representa el mayor golpe al tráfico de fentanilo en México en 2025. Las relaciones México-EE.UU. en materia de seguridad mejoraron."},
+  // WORLD
+  {id:42,title:"India supera a Japón como cuarta economía más grande del mundo por PIB nominal",cat:"WORLD",src:"FT",time:33,lang:"EN",tone:"POS",url:"https://ft.com",summary:"India alcanzó un hito histórico al convertirse en la cuarta economía más grande del mundo por PIB nominal, superando a Japón por primera vez en la historia moderna.",points:["PIB nominal de India: $4.3T USD vs $4.1T de Japón","India creció 6.8% en 2024, Japón apenas 0.4%","El FMI proyecta a India como 3ª economía para 2033","Manufactura impulsada por 'China+1' añadió $380B al PIB"],impact:"El índice bursátil Sensex marcó nuevos máximos. La rupia se fortaleció. India atrae más inversión extranjera directa que China en manufactura."},
+  {id:43,title:"Alemania entra en recesión técnica con contracción de 0.4% en el PIB trimestral",cat:"WORLD",src:"FT",time:46,lang:"EN",tone:"NEG",url:"https://ft.com",summary:"Alemania confirmó dos trimestres consecutivos de contracción económica, entrando en recesión técnica y agravando los temores sobre la salud de la mayor economía europea.",points:["PIB alemán Q1 2025: -0.4%, segundo trimestre negativo consecutivo","La industria automotriz cayó 12% ante la competencia de autos chinos","Desempleo subió a 5.8%, el nivel más alto desde 2017","IFO de confianza empresarial en mínimos de la pandemia"],impact:"El BCE se vio presionado a acelerar recortes de tasas. El DAX cayó 1.8%. La crisis alemana arriesga arrastrar al resto de la eurozona."},
+  {id:44,title:"Sudáfrica entra en recesión técnica con desempleo en el 34% histórico",cat:"WORLD",src:"Reuters",time:58,lang:"EN",tone:"NEG",url:"https://reuters.com",summary:"La economía sudafricana se contrajo por segundo trimestre consecutivo mientras el desempleo alcanzó el 34%, el nivel más alto en la historia del país.",points:["PIB sudafricano Q1 2025: -0.5%, segunda contracción seguida","Desempleo oficial: 34.1%, incluyendo desalentados: 43.2%","Cortes de electricidad (load shedding) costaron 2% del PIB en 2024","Rand cayó 8% en lo que va de 2025 vs el dólar"],impact:"El FMI ofreció asistencia técnica. Las calificadoras redujeron la calificación de deuda soberana a territorio especulativo."},
+  // SPORT
+  {id:45,title:"Liga MX: Club América gana el Clásico Nacional ante Chivas por 3-1 en el Azteca",cat:"SPORT",src:"Record",time:24,lang:"ES",tone:"POS",url:"https://record.com.mx",summary:"El América derrotó al Guadalajara en un Clásico Nacional de gran intensidad, con Rodrigo Aguirre como gran figura al anotar doblete y asistencia en el histórico Estadio Azteca.",points:["América 3-1 Chivas: goles de Aguirre (×2) y Valdés","Chivas descontó con gol de penal de Chicharito Hernández","América es líder del Apertura 2025 con 22 puntos en 8 fechas","Asistencia: 87,000 aficionados, lleno total en el Azteca"],impact:"América sigue invicto en el torneo. Chivas acumula 3 derrotas seguidas, poniendo presión sobre el técnico Veljko Paunovic."},
+  {id:46,title:"Kylian Mbappé anota hat-trick en su debut con Real Madrid en Champions League",cat:"SPORT",src:"Marca",time:38,lang:"ES",tone:"POS",url:"https://marca.com",summary:"Kylian Mbappé debutó de manera espectacular con el Real Madrid en la Champions League, anotando tres goles en la goleada sobre el Red Bull Salzburg en el Santiago Bernabéu.",points:["Real Madrid 5-0 Red Bull Salzburg: hat-trick de Mbappé","Mbappé tardó solo 12 minutos en anotar su primer gol oficial","Vinicius Jr. completó el marcador con doblete","El Bernabéu recibió a Mbappé con una ovación de 81,000 aficionados"],impact:"El Real Madrid arrancó la fase de grupos como gran favorito. Mbappé ya tiene 18 goles en sus primeros 15 partidos con el club."},
+  {id:47,title:"México confirma sede de partidos del Mundial 2026 en CDMX, Guadalajara y Monterrey",cat:"SPORT",src:"ESPN",time:50,lang:"ES",tone:"POS",url:"https://espn.com",summary:"La FIFA confirmó el programa definitivo para México como uno de los tres países anfitriones del Mundial 2026, con el Azteca como sede de un partido de semifinales.",cat:"SPORT",src:"ESPN",time:50,lang:"ES",tone:"POS",url:"https://espn.com",summary:"La FIFA confirmó el programa definitivo para México como sede compartida del Mundial 2026.",points:["México albergará 13 partidos del Mundial incluyendo 1 semifinal","Estadio Azteca: 3 partidos de grupos + 1 semifinal","Estadio BBVA de Monterrey: 4 partidos de grupos","Estadio Akron de Guadalajara: 5 partidos de grupos + 1 de octavos"],impact:"El turismo deportivo proyecta $2.8B de derrama económica. La Ciudad de México espera 600,000 visitantes internacionales durante el torneo."},
+  // DISASTER
+  {id:48,title:"Tifón Khanun toca tierra en Filipinas dejando 47 muertos e inundaciones masivas",cat:"DISASTER",src:"Reuters",time:41,lang:"EN",tone:"CRIT",url:"https://reuters.com",summary:"El tifón Khanun, categoría 4, tocó tierra en la región de Bicol con vientos de 195 km/h, provocando deslizamientos de tierra e inundaciones que devastaron docenas de comunidades.",points:["47 muertos confirmados, 28 desaparecidos, cifras podrían aumentar","Vientos máximos: 195 km/h con rachas de 240 km/h al tocar tierra","1.2 millones de personas en albergues temporales en la región de Bicol","Infraestructura de electricidad destruida en 6 provincias"],impact:"El gobierno filipino declaró estado de calamidad. El costo de reconstrucción preliminar se estima en $800M. Las exportaciones agrícolas caerán 15%."},
+  {id:49,title:"Terremoto de magnitud 6.4 sacude el sur de México; sin víctimas reportadas",cat:"DISASTER",src:"AP",time:56,lang:"EN",tone:"NEG",url:"https://apnews.com",summary:"Un sismo de magnitud 6.4 con epicentro en Oaxaca sacudió una amplia región del sur de México, incluyendo CDMX donde se sintió con intensidad, sin reportar víctimas.",points:["Epicentro: 35 km al sur de Pinotepa Nacional, Oaxaca, a 12 km de profundidad","El sismo se sintió en CDMX, Puebla, Guerrero y Veracruz","CNDRS activó alerta sísmica 58 segundos antes de que llegara la onda","Daños menores reportados en viviendas de adobe en Oaxaca"],impact:"El sismo recordó la vulnerabilidad sísmica de México. Las autoridades reforzaron los protocolos de alerta temprana. No se generó alerta de tsunami."},
+  // Remaining articles for volume
+  {id:50,title:"Serie A: Inter de Milán se corona campeón de la Champions con gol en tiempo extra",cat:"SPORT",src:"ESPN",time:64,lang:"ES",tone:"POS",url:"https://espn.com",summary:"El Inter de Milán conquistó su décima Champions League en una final épica ante el Manchester City, con gol de Lautaro Martínez en el minuto 117.",points:["Inter 2-1 Manchester City (E.T.): gol de Lautaro en min. 117","La final fue disputada en el Allianz Arena de Múnich","Inter ganó su primera Champions en 15 años","Lautaro Martínez fue elegido MVP del torneo con 8 goles"],impact:"El Inter completó el doblete Serie A + Champions. Lautaro Martínez se posiciona como el mejor delantero del mundo actualmente."},
+  {id:51,title:"Gold prices hit $2,400/oz as geopolitical uncertainty drives safe-haven demand",cat:"MARKETS",src:"Bloomberg",time:70,lang:"EN",tone:"POS",url:"https://bloomberg.com",summary:"Gold reached the psychological $2,400 level as investors fled to safe havens amid escalating geopolitical tensions in the Middle East and East Asia.",points:["Spot gold: $2,412/oz, highest since May 2024","Central bank buying accelerated with China adding 25 tons in May","ETF gold holdings increased for the 4th consecutive week","Analysts target $2,600 by year-end on continued uncertainty"],impact:"Gold mining stocks gained 4-8%. The gold-to-S&P ratio improved for bulls. Bitcoin also gained as an alternative safe haven."},
+  {id:52,title:"EE.UU. y México amplían task force de seguridad conjunta al corredor de Sinaloa",cat:"SEGURIDAD",src:"Reuters",time:72,lang:"ES",tone:"NEU",url:"https://reuters.com",summary:"Estados Unidos y México acordaron expandir su cooperación en seguridad con personal adicional de la DEA y agencias de inteligencia enfocados en la ruta Sinaloa-Sonora.",points:["50 agentes adicionales de la DEA opearán en México bajo acuerdo bilateral","El corredor Sinaloa-Sonora es la principal ruta de fentanilo a EE.UU.","México aceptó compartir datos biométricos de sospechosos detenidos","El acuerdo incluye extradición acelerada de líderes de carteles"],impact:"La cooperación bilateral en seguridad alcanza el nivel más alto desde el Merida Initiative. Los mercados financieros respondieron positivamente."},
+  {id:53,title:"Pandemia de resistencia a antibióticos mató más personas que COVID en 2024, revela OMS",cat:"SALUD",src:"Reuters",time:78,lang:"EN",tone:"CRIT",url:"https://reuters.com",summary:"Un reporte histórico de la OMS reveló que las infecciones resistentes a antibióticos causaron más muertes globalmente en 2024 que la pandemia de COVID-19 en su peor año.",points:["1.27 millones de muertes directas por resistencia antimicrobiana (RAM) en 2024","4.95 millones adicionales con RAM como factor contribuyente","Sub-Sahara África concentra el 40% de las muertes por RAM","La OMS urge a restringir uso agrícola de antibióticos"],impact:"La crisis de RAM requiere $40B en inversión global para nuevos antibióticos. Sin acción, podría matar 10M personas/año para 2050."},
+  {id:54,title:"Sequía histórica reduce nivel del Canal de Panamá; transita 35% menos barcos",cat:"CLIMA",src:"FT",time:84,lang:"EN",tone:"NEG",url:"https://ft.com",summary:"La peor sequía en décadas redujo el nivel del Lago Gatún, forzando al Canal de Panamá a limitar tráfico y calado máximo, con impacto global en cadenas de suministro.",points:["Canal de Panamá opera al 65% de capacidad por sequía en Lago Gatún","El calado máximo se redujo de 50 a 44 pies, afectando barcos grandes","Tiempos de espera alcanzaron hasta 21 días para algunos buques","Empresas como LNG y granos son los más afectados por restricciones"],impact:"Las tarifas de tránsito subieron hasta un 40%. Los puertos de la Costa Este de EE.UU. registran congestión. Las cadenas de suministro de GNL se reconfiguran."},
+  {id:55,title:"Nokia y Ericsson ganan contratos 5G en México por $2.1B en nueva licitación del IFT",cat:"TECH",src:"Expansión",time:88,lang:"ES",tone:"POS",url:"https://expansion.mx",summary:"Nokia y Ericsson resultaron adjudicatarios de los contratos de infraestructura 5G más grandes en la historia de México, impulsando el despliegue nacional de la red.",points:["Nokia ganó contratos en el norte y centro de México por $1.2B","Ericsson cubrirá el sur y sureste con $0.9B en infraestructura","Cobertura proyectada: 75% de la población para 2027","Huawei quedó excluida del proceso por presiones de EE.UU."],impact:"La exclusión de Huawei acercó a México a los estándares de seguridad de EE.UU. La conectividad 5G es clave para el ecosistema de nearshoring."},
+  {id:56,title:"Venezuela: Maduro anuncia elecciones presidenciales adelantadas ante presión internacional",cat:"GEOPOLITICS",src:"Reuters",time:92,lang:"EN",tone:"NEU",url:"https://reuters.com",summary:"El gobierno de Nicolás Maduro anunció sorpresivamente elecciones presidenciales anticipadas para agosto 2025, en un giro inesperado ante presión económica e internacional.",points:["Elecciones convocadas para el 15 de agosto 2025, 4 meses antes","La oposición denunció la fecha como trampa sin tiempo para organizarse","EE.UU. condicionó el levantamiento de sanciones a garantías electorales","Edmundo González confirmó su candidatura desde el exilio en España"],impact:"El bolívar se estabilizó temporalmente. Los mercados de bonos venezolanos subieron ante posibilidad de cambio político. La comunidad internacional exige veeduría."},
+  {id:57,title:"Evergrande liquidada: el colapso más grande de la historia inmobiliaria china completa su desenlace",cat:"WORLD",src:"Bloomberg",time:98,lang:"EN",tone:"NEG",url:"https://bloomberg.com",summary:"Un tribunal de Hong Kong completó el proceso de liquidación de China Evergrande, el mayor colapso corporativo de la historia, concluyendo su proceso de más de 2 años.",points:["Evergrande tenía $300B en pasivos al momento del colapso","Acreedores recuperarán menos del 5 centavos por dólar según estimaciones","La liquidación afectó a más de 1.5 millones de compradores de vivienda en China","El sector inmobiliario chino sigue deprimido, con 50 desarrolladoras más en problemas"],impact:"El mercado inmobiliario chino tardará años en recuperarse. Los bancos chinos con exposición al sector siguen bajo presión. El yuan se depreció ligeramente."},
+  {id:58,title:"Sequía extrema en el norte de México reduce el agua del Sistema Cutzamala a 23%",cat:"CLIMA",src:"La Jornada",time:104,lang:"ES",tone:"CRIT",url:"https://jornada.com.mx",summary:"El Sistema Cutzamala, que abastece el 30% del agua potable de la CDMX, cayó a su nivel más bajo en registros históricos, poniendo en riesgo el suministro para millones.",points:["Cutzamala al 23% de capacidad, nivel más bajo en historia registrada","CDMX y Estado de México reciben reducción de 15% en suministro diario","Las presas Colorines y Villa Victoria prácticamente vacías","CONAGUA implementó tandeo en 6 delegaciones de la CDMX"],impact:"La crisis hídrica es la mayor amenaza inmediata para la CDMX. El gobierno federal tiene que invertir $15B en infraestructura hídrica urgente según expertos."},
+  {id:59,title:"FMI aprueba préstamo de $6.5B para Argentina con nuevas condiciones de disciplina fiscal",cat:"WORLD",src:"Reuters",time:110,lang:"EN",tone:"NEU",url:"https://reuters.com",summary:"El Fondo Monetario Internacional aprobó un nuevo programa de financiamiento para Argentina bajo el gobierno de Milei, con condiciones de ajuste fiscal estrictas.",points:["Préstamo de $6.5B en 24 meses con revisiones trimestrales","Argentina debe mantener superávit fiscal primario mínimo de 1.5% del PIB","El tipo de cambio pasará a flotación sucia desde el crawling peg actual","Reforma del sistema de pensiones como condición adicional"],impact:"El peso argentino se depreció 5% tras el anuncio del crawling peg más flexible. Los bonos soberanos subieron 8% ante la señal de apoyo del FMI."},
+  {id:60,title:"Huracán Beryl categoría 5 azota el Caribe; Yucatán en alerta máxima",cat:"DISASTER",src:"AP",time:116,lang:"ES",tone:"CRIT",url:"https://apnews.com",summary:"El huracán Beryl se intensificó a categoría 5 en tiempo récord y azotó varias islas del Caribe oriental con vientos de 280 km/h, con trayectoria hacia la Península de Yucatán.",points:["Beryl con vientos máximos de 285 km/h, categoría 5 extremo","Granada, Santa Lucía y Barbados sufrieron impacto directo devastador","Yucatán y Quintana Roo en alerta roja, evacuación de zonas costeras","México desplegó 8,000 militares y personal de Protección Civil en la región"],impact:"El turismo en el Caribe mexicano se paralizó. Las pérdidas en infraestructura turística podrían superar $1B. Cancún y Playa del Carmen en evacuación preventiva."},
+];
+
+let displayedNews=[];
+let filteredNews=[];
+
+// ======== CALENDAR EVENTS ========
+const CALENDAR_EVENTS=[
+  // June 2025
+  {date:'2025-06-25',title:'Reunión FOMC - Reserva Federal',desc:'La Fed decide sobre tasas de interés. Se espera pausa pero con lenguaje más dovish.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-06-27',title:'Datos de PCE EE.UU.',desc:'Indicador de inflación preferido de la Fed. El consenso apunta a 2.5% YoY.',type:'ev-finance',impact:'high',tag:'MACRO'},
+  {date:'2025-06-28',title:'Cumbre OTAN - Seguridad Europa',desc:'Ministros de defensa debaten apoyo a Ucrania y presupuestos de defensa.',type:'ev-geo',impact:'high',tag:'GEOPOLÍTICA'},
+  {date:'2025-07-01',title:'OPEC+ Reunión Ministerial',desc:'Revisión de cuotas de producción para Q3. Mercados de petróleo en suspenso.',type:'ev-energy',impact:'high',tag:'ENERGÍA'},
+  {date:'2025-07-04',title:'Independencia EE.UU. - Cierre de mercados',desc:'Wall Street cierra. Menor volumen esperado el día previo.',type:'ev-markets',impact:'low',tag:'FESTIVO'},
+  {date:'2025-07-10',title:'IPC EE.UU. Junio',desc:'Reporte clave de inflación. Consenso: 3.1% general, 3.4% núcleo.',type:'ev-finance',impact:'high',tag:'MACRO'},
+  {date:'2025-07-15',title:'Inicio Temporada de Resultados Q2',desc:'Goldman Sachs, JPMorgan, Citi reportan. Tono del mercado depende de guidance.',type:'ev-markets',impact:'high',tag:'EARNINGS'},
+  {date:'2025-07-16',title:'Reunión Banxico',desc:'Banco de México podría iniciar ciclo de recortes. Mercados asignan 60% prob. de -25pb.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-07-22',title:'BCE Reunión de Política Monetaria',desc:'Se esperan comentarios sobre la senda de recortes tras el buen dato de inflación.',type:'ev-finance',impact:'med',tag:'BANCA CENTRAL'},
+  {date:'2025-07-24',title:'Earnings: Tesla, Google, Meta',desc:'Megacaps tecnológicas reportan. TSLA con expectativas bajas por competencia china.',type:'ev-markets',impact:'high',tag:'EARNINGS'},
+  {date:'2025-07-26',title:'PIB EE.UU. Q2 Preliminar',desc:'Se espera crecimiento de 2.1% anualizado, desaceleración desde 3.4% Q1.',type:'ev-finance',impact:'high',tag:'MACRO'},
+  {date:'2025-07-30',title:'Nóminas no Agrícolas (NFP) EE.UU.',desc:'Reporte de empleo de julio. Consenso: +185K empleos. Tasa de desempleo: 4.0%.',type:'ev-finance',impact:'high',tag:'MACRO'},
+  {date:'2025-08-01',title:'Reunión FOMC Agosto',desc:'Posible primer recorte de tasas de la Fed en este ciclo. Mercados asignan 70% probabilidad.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-08-05',title:'Resultados de Nvidia Q2',desc:'El ánima del mercado de IA. Guidance de data center será el foco principal.',type:'ev-markets',impact:'high',tag:'EARNINGS'},
+  {date:'2025-08-10',title:'Elecciones Presidenciales - Venezuela',desc:'Elecciones anticipadas anunciadas por Maduro. Alta incertidumbre sobre transparencia.',type:'ev-geo',impact:'high',tag:'ELECCIONES'},
+  {date:'2025-08-22',title:'Simposio de Jackson Hole',desc:'Banqueros centrales globales se reúnen. Discurso de Powell esperado con señales clave.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-09-05',title:'Reunión Banxico Septiembre',desc:'Segundo posible recorte de Banxico si inflación sigue a la baja.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-09-17',title:'Reunión FOMC Septiembre',desc:'Posible segundo recorte de la Fed. Proyecciones actualizadas del SEP.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-10-01',title:'COP30 Inicia en Belém, Brasil',desc:'Cumbre climática global con foco en financiamiento. 190+ países representados.',type:'ev-geo',impact:'med',tag:'CLIMA'},
+  {date:'2025-10-15',title:'Elecciones Parlamentarias en Alemania',desc:'Gobierno de coalición bajo presión por recesión. AfD podría ganar terreno.',type:'ev-geo',impact:'high',tag:'ELECCIONES'},
+  {date:'2025-11-01',title:'G20 Cumbre en Johannesburgo',desc:'Agenda: reforma FMI, deuda de países en desarrollo, IA y regulación de criptos.',type:'ev-geo',impact:'med',tag:'CUMBRE'},
+  {date:'2025-11-05',title:'Reunión FOMC Noviembre',desc:'Tercer posible recorte si el ciclo de relajamiento está en marcha.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-11-20',title:'Copa del Mundo 2026 - Sorteo de Grupos',desc:'Sorteo definitivo de los 32 grupos del Mundial. México en bombo 1 como anfitrión.',type:'ev-sport',impact:'low',tag:'DEPORTE'},
+  {date:'2025-12-10',title:'Reunión BCE Diciembre',desc:'Posible cuarto recorte del BCE si inflación eurozona sigue convergiendo a 2%.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-12-17',title:'Reunión FOMC Diciembre',desc:'Última reunión del año. Proyecciones 2026. El punto medio del SEP será clave.',type:'ev-finance',impact:'high',tag:'BANCA CENTRAL'},
+  {date:'2025-12-31',title:'Fin de año fiscal - Cierre de mercados',desc:'Rebalanceo de portafolios de año nuevo. Window dressing en los índices.',type:'ev-markets',impact:'low',tag:'MERCADOS'},
+];
+
+// ======== AUTH ========
+function attemptLogin(){
+  const u=document.getElementById('login-user').value.trim().toUpperCase();
+  const p=document.getElementById('login-pass').value;
+  const stored=loadLocal('creds')||{name:'TEMOATZIN',pass:'temoatzin'};
+  if(u===stored.name.toUpperCase()&&p===stored.pass){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='flex';
+    document.getElementById('app').style.flexDirection='column';
+    init();
+  } else {
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('login-pass').value='';
+  }
+}
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')attemptLogin()});
+document.getElementById('login-user').addEventListener('keydown',e=>{if(e.key==='Enter')attemptLogin()});
+function logout(){if(confirm('¿Cerrar sesión?')){document.getElementById('app').style.display='none';document.getElementById('login-screen').style.display='flex';}}
+function saveAccount(){
+  const u=document.getElementById('set-user').value.trim();
+  const p=document.getElementById('set-pass').value;
+  const p2=document.getElementById('set-pass2').value;
+  if(!u){showToast('El usuario no puede estar vacío');return;}
+  if(p&&p!==p2){showToast('Las contraseñas no coinciden');return;}
+  const creds={name:u.toUpperCase(),pass:p||state.user.pass};
+  state.user=creds;saveLocal('creds',creds);
+  document.getElementById('username-display').textContent=creds.name.slice(0,8);
+  const msg=document.getElementById('set-msg');msg.style.display='block';
+  showToast('Cuenta actualizada');setTimeout(()=>msg.style.display='none',3000);
+}
+
+// ======== CLOCK ========
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').textContent=now.toUTCString().slice(17,22)+' UTC';
+}
+setInterval(updateClock,1000);updateClock();
+
+// ======== LOCAL STORAGE ========
+function saveLocal(k,v){try{localStorage.setItem('tmt3_'+k,JSON.stringify(v));}catch(e){}}
+function loadLocal(k){try{const v=localStorage.getItem('tmt3_'+k);return v?JSON.parse(v):null;}catch(e){return null;}}
+
+// ======== SIDEBAR MOBILE ========
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const ov=document.getElementById('sidebar-overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ======== INIT ========
+function init(){
+  const sv=loadLocal('saved');if(sv)state.saved=sv;
+  const al=loadLocal('alerts');if(al)state.alerts=al;
+  const rs=loadLocal('rss');if(rs)state.rss=rs;
+  const tk=loadLocal('tickers');if(tk)state.tickers=tk;
+  const se=loadLocal('settings');if(se)state.settings={...state.settings,...se};
+  const cr=loadLocal('creds');if(cr)state.user=cr;
+  document.getElementById('username-display').textContent=state.user.name.slice(0,8);
+  // Generate sentiment history for chart
+  state.sentimentHistory=Array.from({length:7},(_,i)=>({
+    day:i,label:['L','M','X','J','V','S','D'][i],
+    val:Math.round((Math.random()-0.5)*60)
+  }));
+  renderAlerts();renderRSS();renderTickers();renderMarketGrid();renderGeoTimeline();
+  loadNews();startTicker();
+  if(state.settings.autoRefresh)setInterval(()=>{if(state.currentView==='feed')silentRefresh();},30000);
+  setupInfiniteScroll();updateStatus();
+  renderSavedCount();
+}
+
+// ======== NEWS RENDERING ========
+function getFilteredNews(){
+  let data=[...NEWS_DB];
+  if(state.currentCat!=='ALL')data=data.filter(n=>n.cat===state.currentCat);
+  if(state.currentLang!=='ALL')data=data.filter(n=>n.lang===state.currentLang);
+  if(state.currentTab==='trending')data.sort(()=>Math.random()-0.5);
+  else if(state.settings.enFirst)data.sort((a,b)=>(a.lang==='EN'?0:1)-(b.lang==='EN'?0:1));
+  return data;
+}
+function loadNews(){
+  document.getElementById('loading-bar-wrap').style.display='block';
+  state.loading=true;
+  setTimeout(()=>{
+    filteredNews=getFilteredNews();
+    displayedNews=filteredNews.slice(0,18);
+    renderNews();
+    document.getElementById('loading-bar-wrap').style.display='none';
+    state.loading=false;state.page=1;
+    computeSentiment();checkAlerts();updateStatus();
+  },500);
+}
+function loadMoreNews(){loadNews();}
+function silentRefresh(){
+  filteredNews=getFilteredNews();
+  displayedNews=filteredNews.slice(0,Math.max(18,displayedNews.length));
+  renderNews();computeSentiment();checkAlerts();updateStatus();
+  showToast('↻ Feed actualizado');
+}
+function loadMore(){
+  if(state.loading)return;
+  const start=state.page*18;
+  const more=filteredNews.slice(start,start+12);
+  if(more.length===0)return;
+  displayedNews=[...displayedNews,...more];
+  renderNews();state.page++;
+}
+function setupInfiniteScroll(){
+  const feed=document.getElementById('feed');
+  feed.addEventListener('scroll',()=>{if(feed.scrollTop+feed.clientHeight>feed.scrollHeight-200)loadMore();});
+}
+
+function renderNews(){
+  const list=document.getElementById('news-list');
+  list.innerHTML='';
+  displayedNews.forEach((n,idx)=>{
+    const isSaved=state.saved.some(s=>s.id===n.id);
+    const alertMatch=state.alerts.some(a=>n.title.toLowerCase().includes(a.toLowerCase())||n.src.toLowerCase().includes(a.toLowerCase()));
+    const div=document.createElement('div');
+    div.className='news-card'+(isSaved?' saved':'');
+    div.style.animationDelay=(idx*0.04)+'s';
+    div.innerHTML=`
+      <div class="news-card-top">
+        <span class="news-category cat-${n.cat.toLowerCase()}">${n.cat}</span>
+        <div class="news-body">
+          <div class="news-title">${n.title}${alertMatch?` <span class="news-alert-badge">⚠ ALERTA</span>`:''}</div>
+          <div class="news-meta">
+            <span class="news-source">${n.src}</span>
+            <span class="news-time">${n.time}m</span>
+            <span class="news-lang">${n.lang}</span>
+            <span class="news-tone ${getToneClass(n.tone)}">${getToneLabel(n.tone)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="news-actions">
+        <span class="act-btn ${isSaved?'saved-mark':''}" onclick="toggleSave(event,${n.id})" title="${isSaved?'Quitar':'Guardar'}">${isSaved?'◈':'◇'}</span>
+        <span class="act-btn" onclick="openDeepRead(event,${n.id})" title="Deep Read">◎</span>
+        <span class="act-btn" onclick="openLink(event,'${n.url}')" title="Abrir noticia">↗</span>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+  document.getElementById('status-count').textContent=displayedNews.length+' artículos';
+}
+function getToneClass(t){return{POS:'tone-pos',NEG:'tone-neg',CRIT:'tone-crit'}[t]||'tone-neu';}
+function getToneLabel(t){return{POS:'▲ POS',NEG:'▼ NEG',CRIT:'⚠ CRIT',NEU:'— NEU'}[t]||'— NEU';}
+
+// ======== DEEP READ ========
+function openDeepRead(e,id){
+  e&&e.stopPropagation();
+  const n=NEWS_DB.find(x=>x.id===id);
+  if(!n)return;
+  const toneColor={POS:'var(--green)',NEG:'var(--red)',CRIT:'var(--red)',NEU:'var(--text4)'}[n.tone]||'var(--text4)';
+  const content=document.getElementById('deepread-content');
+  content.innerHTML=`
+    <span class="deepread-cat cat-${n.cat.toLowerCase()} news-category">${n.cat}</span>
+    <div class="deepread-title">${n.title}</div>
+    <div class="deepread-meta">
+      <span class="news-source">${n.src}</span>
+      <span class="news-time" style="font-family:var(--font-mono);font-size:10px;color:var(--text4)">${n.time}m ago</span>
+      <span class="news-lang" style="font-family:var(--font-mono);font-size:9px;color:var(--text4);border:1px solid var(--border2);padding:1px 4px;border-radius:3px">${n.lang}</span>
+      <span class="news-tone ${getToneClass(n.tone)}">${getToneLabel(n.tone)}</span>
+    </div>
+    <div class="deepread-section">
+      <div class="deepread-section-title">📝 Resumen</div>
+      <div class="deepread-summary">${n.summary||'Análisis no disponible para esta noticia en este momento.'}</div>
+    </div>
+    <div class="deepread-section">
+      <div class="deepread-section-title">🔑 Puntos clave</div>
+      <div class="deepread-points">
+        ${(n.points||['Información detallada no disponible']).map((p,i)=>`
+          <div class="deepread-point">
+            <span class="deepread-point-num">${i+1}.</span>
+            <span>${p}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="deepread-section">
+      <div class="deepread-section-title">📊 Impacto en mercados</div>
+      <div class="deepread-impact">${n.impact||'Impacto en análisis.'}</div>
+    </div>
+    <button class="deepread-open-btn" onclick="openLink(null,'${n.url}')">
+      ↗ Leer artículo completo en ${n.src}
+    </button>
+  `;
+  document.getElementById('modal-deepread').classList.add('show');
+}
+
+// ======== SAVE ========
+function toggleSave(e,id){
+  e&&e.stopPropagation();
+  const idx=state.saved.findIndex(s=>s.id===id);
+  if(idx>=0){state.saved.splice(idx,1);showToast('Eliminado de guardados');}
+  else{const n=NEWS_DB.find(n=>n.id===id);if(n)state.saved.unshift(n);showToast('◈ Guardado');}
+  saveLocal('saved',state.saved);
+  renderSavedCount();renderNews();
+  if(state.currentView==='saved')renderSaved();
+}
+function renderSavedCount(){document.getElementById('saved-count').textContent=state.saved.length||'0';}
+function renderSaved(){
+  const g=document.getElementById('saved-grid');g.innerHTML='';
+  if(state.saved.length===0){g.innerHTML='<div class="empty-saved">// Sin artículos guardados<br><br>Haz click en ◇ en cualquier noticia para guardarla</div>';return;}
+  state.saved.forEach(n=>{
+    const d=document.createElement('div');d.className='saved-card';
+    d.innerHTML=`
+      <span class="saved-card-cat cat-${n.cat.toLowerCase()} news-category">${n.cat}</span>
+      <div class="saved-card-title">${n.title}</div>
+      <div class="saved-card-meta">${n.src} · ${n.time}m · ${n.lang} · <span class="${getToneClass(n.tone)}">${getToneLabel(n.tone)}</span></div>
+      <span class="saved-card-del" onclick="toggleSave(event,${n.id})">✕</span>
+    `;
+    g.appendChild(d);
+  });
+  renderSavedCount();
+}
+
+// ======== SENTIMENT ========
+function computeSentiment(){
+  const cats=['FINANCE','GEOPOLITICS','MARKETS','WORLD','TECH','ENERGY','DISASTER','MEXICO','CRYPTO','IA','SALUD','CLIMA','SEGURIDAD','POLITICA'];
+  const data={};let totalPos=0,totalNeg=0,totalNeu=0,totalCrit=0;
+  cats.forEach(cat=>{
+    const items=displayedNews.filter(n=>n.cat===cat);
+    const pos=items.filter(n=>n.tone==='POS').length;
+    const neg=items.filter(n=>n.tone==='NEG').length;
+    const crit=items.filter(n=>n.tone==='CRIT').length;
+    const neu=items.filter(n=>n.tone==='NEU').length;
+    const total=items.length||1;
+    const score=((pos-neg-crit*2)/total)*100;
+    data[cat]={score:Math.round(score),pos,neg,crit,neu,total:items.length};
+    totalPos+=pos;totalNeg+=neg;totalNeu+=neu;totalCrit+=crit;
+  });
+  state.sentimentData=data;
+  const all=totalPos+totalNeg+totalNeu+totalCrit||1;
+  const globalScore=Math.round(((totalPos-totalNeg-totalCrit*2)/all)*100);
+  renderSentiment(globalScore,totalPos,totalNeu,totalNeg+totalCrit);
+  // Update history
+  state.sentimentHistory[6]={...state.sentimentHistory[6],val:globalScore};
+  renderSentimentChart();
+}
+function renderSentiment(global,pos,neu,neg){
+  const total=pos+neu+neg||1;
+  const pp=Math.round(pos/total*100);
+  const np=Math.round(neg/total*100);
+  const nup=100-pp-np;
+  // Color logic
+  const color=global>20?'var(--green)':global<-10?'var(--red)':'var(--amber)';
+  // Sidebar
+  document.getElementById('sidebar-sentiment').textContent=(global>0?'+':'')+global;
+  document.getElementById('sidebar-sentiment').style.color=color;
+  document.getElementById('sb-pos').style.width=pp+'%';
+  document.getElementById('sb-neu').style.width=nup+'%';
+  document.getElementById('sb-neg').style.width=np+'%';
+  // Gauge
+  const gv=document.getElementById('gauge-val');const gl=document.getElementById('gauge-label');
+  gv.textContent=(global>0?'+':'')+global;gv.style.color=color;
+  const arc=document.getElementById('gauge-arc');
+  const circ=2*Math.PI*26;// circumference
+  const pct=Math.min(100,Math.max(0,50+global/2))/100;
+  arc.setAttribute('stroke-dasharray',`${circ*pct} ${circ*(1-pct)}`);
+  arc.setAttribute('stroke',global>20?'#30d158':global<-10?'#ff453a':'#ffd60a');
+  if(global>30)gl.textContent='MUY POSITIVO';
+  else if(global>10)gl.textContent='POSITIVO';
+  else if(global<-30)gl.textContent='MUY NEGATIVO';
+  else if(global<-10)gl.textContent='NEGATIVO';
+  else gl.textContent='NEUTRAL';
+  // Bars
+  const bars=document.getElementById('sentiment-bars');bars.innerHTML='';
+  const catDefs=[
+    {k:'FINANCE',l:'FINANZAS',c:'var(--blue)'},
+    {k:'MARKETS',l:'MERCADOS',c:'var(--accent2)'},
+    {k:'CRYPTO',l:'CRYPTO',c:'var(--orange)'},
+    {k:'GEOPOLITICS',l:'GEOPOLIT',c:'var(--red)'},
+    {k:'MEXICO',l:'MÉXICO',c:'var(--amber)'},
+    {k:'TECH',l:'TECH',c:'var(--green)'},
+    {k:'IA',l:'IA/AI',c:'var(--purple)'},
+    {k:'ENERGY',l:'ENERGÍA',c:'var(--orange)'},
+    {k:'WORLD',l:'MUNDO',c:'var(--cyan)'},
+    {k:'SALUD',l:'SALUD',c:'var(--green)'},
+    {k:'CLIMA',l:'CLIMA',c:'var(--cyan)'},
+    {k:'SEGURIDAD',l:'SEGUR.',c:'var(--red)'},
+    {k:'DISASTER',l:'DESASTR',c:'var(--red)'},
+  ];
+  catDefs.forEach(c=>{
+    const d=state.sentimentData[c.k];if(!d||d.total===0)return;
+    const score=d.score;const norm=Math.min(100,Math.max(0,50+score/2));
+    const barColor=score>10?'var(--green)':score<-10?'var(--red)':'var(--amber)';
+    const row=document.createElement('div');row.className='sent-row';
+    row.innerHTML=`
+      <div class="sent-cat-label">${c.l}</div>
+      <div class="sent-bar-track"><div class="sent-bar-fill" style="width:${norm}%;background:${barColor}"></div></div>
+      <div class="sent-score" style="color:${barColor}">${score>0?'+':''}${score}</div>
+    `;
+    bars.appendChild(row);
+  });
+  renderHeatmap();
+}
+function renderHeatmap(){
+  const regions=[
+    {r:'N.AM',v:12},{r:'LATAM',v:-8},{r:'EU',v:-15},{r:'UK',v:5},
+    {r:'RUSIA',v:-40},{r:'CHINA',v:-12},{r:'M.E.',v:-35},{r:'AFRICA',v:-20},
+    {r:'INDIA',v:18},{r:'JAPÓN',v:8},{r:'APAC',v:10},{r:'MX',v:4},
+  ];
+  const hm=document.getElementById('heatmap');hm.innerHTML='';
+  regions.forEach(r=>{
+    const intensity=Math.abs(r.v)/40;let bg,tc;
+    if(r.v>15){bg=`rgba(48,209,88,${0.1+intensity*0.5})`;tc='var(--green)';}
+    else if(r.v>0){bg=`rgba(48,209,88,${0.05+intensity*0.3})`;tc='var(--green)';}
+    else if(r.v>-20){bg=`rgba(255,214,10,${0.08+intensity*0.3})`;tc='var(--amber)';}
+    else{bg=`rgba(255,69,58,${0.1+intensity*0.5})`;tc='var(--red)';}
+    const cell=document.createElement('div');cell.className='heat-cell';
+    cell.style.background=bg;cell.style.color=tc;
+    cell.title=r.r+': '+(r.v>0?'+':'')+r.v;
+    cell.innerHTML=`${r.v>0?'+':''}${r.v}<div class="heat-label">${r.r}</div>`;
+    hm.appendChild(cell);
+  });
+}
+function renderSentimentChart(){
+  const svg=document.getElementById('sentiment-chart');
+  if(!svg)return;
+  const w=240,h=60,pad=10;
+  const data=state.sentimentHistory.map(d=>d.val);
+  const min=Math.min(...data,-50),max=Math.max(...data,50);
+  const x=i=>(i/(data.length-1))*(w-pad*2)+pad;
+  const y=v=>h-pad-((v-min)/(max-min||1))*(h-pad*2);
+  const pts=data.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  const areaPts=`${x(0)},${h} `+pts+` ${x(data.length-1)},${h}`;
+  const zeroY=y(0);
+  // Color gradient based on last value
+  const lastVal=data[data.length-1];
+  const lineColor=lastVal>10?'#30d158':lastVal<-10?'#ff453a':'#ffd60a';
+  svg.innerHTML=`
+    <defs>
+      <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.4"/>
+        <stop offset="100%" stop-color="${lineColor}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <line x1="${pad}" y1="${zeroY}" x2="${w-pad}" y2="${zeroY}" stroke="#1c1c1e" stroke-width="1" stroke-dasharray="3,3"/>
+    <polygon points="${areaPts}" fill="url(#chartGrad)" class="chart-area"/>
+    <polyline points="${pts}" class="chart-line" stroke="${lineColor}"/>
+    ${data.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="2.5" fill="${v>10?'#30d158':v<-10?'#ff453a':'#ffd60a'}" class="chart-point" onclick="showChartTip(event,${i},'${state.sentimentHistory[i].label}',${v})"/>`).join('')}
+    ${state.sentimentHistory.map((d,i)=>`<text x="${x(i)}" y="${h-1}" text-anchor="middle" font-size="8" fill="#3a3a3c" font-family="SF Mono,monospace">${d.label}</text>`).join('')}
+  `;
+}
+function showChartTip(e,i,label,val){
+  const tip=document.getElementById('chart-tooltip');
+  tip.textContent=label+': '+(val>0?'+':'')+val;
+  tip.style.display='block';
+  tip.style.left=e.offsetX+'px';
+  tip.style.top=(e.offsetY-30)+'px';
+  setTimeout(()=>tip.style.display='none',2000);
+}
+
+// ======== CALENDAR ========
+function renderCalendar(){
+  const wrap=document.getElementById('calendar-wrap');
+  const date=state.calendarDate;
+  const year=date.getFullYear();const month=date.getMonth();
+  const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const today=new Date();
+  const firstDay=new Date(year,month,1).getDay();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  // Filter events for this month
+  const monthEvents=CALENDAR_EVENTS.filter(ev=>{
+    const d=new Date(ev.date);return d.getFullYear()===year&&d.getMonth()===month;
+  });
+  // Build calendar grid
+  let gridHTML='';
+  const dayHdrs=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  gridHTML+=dayHdrs.map(d=>`<div class="cal-day-hdr">${d}</div>`).join('');
+  // Empty cells before first day
+  for(let i=0;i<firstDay;i++)gridHTML+=`<div class="cal-day other-month"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayEvs=monthEvents.filter(ev=>ev.date===dateStr);
+    const isToday=today.getDate()===d&&today.getMonth()===month&&today.getFullYear()===year;
+    const evDots=dayEvs.slice(0,2).map(ev=>`<div class="cal-event-dot ${ev.type}" onclick="showCalEvent(event,'${ev.date}')" title="${ev.title}">${ev.title.slice(0,18)}</div>`).join('');
+    gridHTML+=`<div class="cal-day${isToday?' today':''}${dayEvs.length?' has-events':''}">
+      <div class="cal-day-num">${d}</div>
+      ${evDots}
+    </div>`;
+  }
+  // Upcoming events list
+  const now=new Date();
+  const upcoming=CALENDAR_EVENTS
+    .filter(ev=>new Date(ev.date)>=new Date(now.toDateString()))
+    .sort((a,b)=>new Date(a.date)-new Date(b.date))
+    .slice(0,12);
+  const upcomingHTML=upcoming.map(ev=>{
+    const d=new Date(ev.date);
+    return `<div class="cal-event-item" onclick="showCalEventDirect('${ev.date}',${JSON.stringify(ev).replace(/'/g,'\\\'')})">
+      <div class="cal-event-date-col">
+        <div class="cal-event-day">${d.getDate()}</div>
+        <div class="cal-event-month">${monthNames[d.getMonth()].slice(0,3).toUpperCase()}</div>
+      </div>
+      <div class="cal-event-info">
+        <div class="cal-event-title">${ev.title}</div>
+        <div class="cal-event-desc">${ev.desc.slice(0,80)}...</div>
+        <span class="cal-impact-badge ${ev.impact==='high'?'impact-high':ev.impact==='med'?'impact-med':'impact-low'}">${ev.impact.toUpperCase()} IMPACTO</span>
+      </div>
+      <div class="cal-event-tag ${ev.type}" style="font-family:var(--font-mono);font-size:9px;padding:2px 5px;border-radius:3px;font-weight:700">${ev.tag}</div>
+    </div>`;
+  }).join('');
+  wrap.innerHTML=`
+    <div style="position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:10">
+      <div class="cal-header">
+        <div class="cal-month-nav">
+          <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+          <div class="cal-month-title">${monthNames[month]} ${year}</div>
+          <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+        </div>
+        <div style="margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text4)">${monthEvents.length} eventos este mes</div>
+      </div>
+      <div class="cal-grid">${gridHTML}</div>
+    </div>
+    <div class="cal-upcoming">
+      <div class="cal-upcoming-title">PRÓXIMOS EVENTOS GLOBALES</div>
+      <div class="cal-event-list">${upcomingHTML}</div>
+    </div>
+  `;
+}
+function changeMonth(dir){
+  state.calendarDate=new Date(state.calendarDate.getFullYear(),state.calendarDate.getMonth()+dir,1);
+  renderCalendar();
+}
+function showCalEvent(e,dateStr){
+  e&&e.stopPropagation();
+  const evs=CALENDAR_EVENTS.filter(ev=>ev.date===dateStr);
+  if(!evs.length)return;
+  showCalEventModal(evs[0]);
+}
+function showCalEventDirect(dateStr,ev){
+  showCalEventModal(ev);
+}
+function showCalEventModal(ev){
+  const d=new Date(ev.date);
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  document.getElementById('cal-event-content').innerHTML=`
+    <div style="font-family:var(--font-mono);font-size:10px;color:var(--text4);margin-bottom:8px">${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}</div>
+    <div style="font-size:18px;font-weight:600;color:var(--text);margin-bottom:12px;letter-spacing:-0.3px">${ev.title}</div>
+    <div class="cal-event-tag ${ev.type}" style="font-family:var(--font-mono);font-size:10px;padding:3px 8px;border-radius:4px;font-weight:700;display:inline-block;margin-bottom:14px">${ev.tag}</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:16px">${ev.desc}</div>
+    <div class="cal-impact-badge ${ev.impact==='high'?'impact-high':ev.impact==='med'?'impact-med':'impact-low'}" style="font-size:11px;padding:4px 10px">${ev.impact.toUpperCase()} IMPACTO EN MERCADOS</div>
+  `;
+  document.getElementById('modal-cal-event').classList.add('show');
+}
+
+// ======== ALERTS ========
+function renderAlerts(){
+  const list=document.getElementById('alert-list');list.innerHTML='';
+  state.alertCounts={};
+  state.alerts.forEach(kw=>{
+    const count=NEWS_DB.filter(n=>n.title.toLowerCase().includes(kw.toLowerCase())||n.src.toLowerCase().includes(kw.toLowerCase())).length;
+    state.alertCounts[kw]=count;
+    const chip=document.createElement('div');chip.className='alert-chip';
+    chip.innerHTML=`
+      <div class="alert-chip-dot" style="background:${count>0?'var(--red)':'var(--muted)'}"></div>
+      <div class="alert-chip-kw">${kw}</div>
+      <div class="alert-chip-ct" style="color:${count>0?'var(--red)':'var(--text4)'}">${count}</div>
+      <div class="alert-chip-del" onclick="removeAlert('${kw}')">✕</div>
+    `;
+    list.appendChild(chip);
+  });
+  document.getElementById('status-alerts').textContent=state.alerts.length+' alertas';
+  const hasHits=Object.values(state.alertCounts).some(c=>c>0);
+  document.getElementById('notif-dot').style.display=hasHits?'block':'none';
+}
+function addAlert(){
+  const inp=document.getElementById('alert-input');const kw=inp.value.trim();
+  if(!kw||state.alerts.includes(kw))return;
+  state.alerts.push(kw);saveLocal('alerts',state.alerts);inp.value='';
+  renderAlerts();renderNews();showToast('Alerta: '+kw);
+}
+function removeAlert(kw){state.alerts=state.alerts.filter(a=>a!==kw);saveLocal('alerts',state.alerts);renderAlerts();renderNews();}
+function checkAlerts(){renderAlerts();}
+
+// ======== RSS ========
+function renderRSS(){
+  const list=document.getElementById('rss-list');list.innerHTML='';
+  state.rss.forEach((r,i)=>{
+    const item=document.createElement('div');item.className='rss-item';
+    item.innerHTML=`<span style="color:var(--green);font-size:8px">◉</span><span class="rss-name" title="${r.url}">${r.name}</span><span class="rss-del" onclick="removeRSS(${i})">✕</span>`;
+    list.appendChild(item);
+  });
+  document.getElementById('status-rss').textContent=state.rss.length+' RSS';
+}
+function addRSS(){
+  const name=document.getElementById('rss-name').value.trim();const url=document.getElementById('rss-url').value.trim();
+  if(!name||!url)return;
+  state.rss.push({name,url});saveLocal('rss',state.rss);
+  document.getElementById('rss-name').value='';document.getElementById('rss-url').value='';
+  renderRSS();showToast('RSS agregado: '+name);
+}
+function removeRSS(i){state.rss.splice(i,1);saveLocal('rss',state.rss);renderRSS();}
+
+// ======== GEO TIMELINE ========
+const GEO_EVENTS=[
+  {region:'ORIENTE MEDIO',desc:'Houthis atacan 3 buques en el Mar Rojo; rutas de Suez desviadas',time:'2h',severity:'high',color:'var(--red)'},
+  {region:'EUROPA',desc:'Rusia corta suministro de gas a través de Bielorrusia a la UE',time:'4h',severity:'high',color:'var(--red)'},
+  {region:'ASIA-PACÍFICO',desc:'China realiza ejercicio naval de fuego real cerca del Estrecho de Taiwan',time:'6h',severity:'high',color:'var(--red)'},
+  {region:'LATAM',desc:'Cumbre Brasil-Argentina sobre Mercosur aplazada indefinidamente',time:'8h',severity:'med',color:'var(--amber)'},
+  {region:'ÁFRICA',desc:'Negociaciones de cese al fuego en Sudán reanudan en Yeda',time:'10h',severity:'med',color:'var(--amber)'},
+  {region:'NORTE AM',desc:'Task force México-EE.UU. expandida al corredor de Sinaloa',time:'12h',severity:'med',color:'var(--amber)'},
+  {region:'EUROPA',desc:'Hungría levanta veto a adhesión de Ucrania a la UE',time:'15h',severity:'low',color:'var(--green)'},
+];
+function renderGeoTimeline(){
+  const tl=document.getElementById('geo-timeline');tl.innerHTML='';
+  GEO_EVENTS.forEach((e,i)=>{
+    const div=document.createElement('div');div.className='geo-event';
+    div.innerHTML=`
+      <div class="geo-dot-col"><div class="geo-dot" style="background:${e.color}"></div>${i<GEO_EVENTS.length-1?'<div class="geo-line"></div>':''}</div>
+      <div class="geo-content">
+        <div class="geo-region">${e.region} <span class="geo-severity sev-${e.severity}">${e.severity.toUpperCase()}</span></div>
+        <div class="geo-desc">${e.desc}</div>
+        <div class="geo-time">${e.time} atrás</div>
+      </div>
+    `;
+    tl.appendChild(div);
+  });
+}
+
+// ======== MARKET TICKERS ========
+function renderTickers(){
+  const tc=document.getElementById('ticker');const items=state.tickers;let html='';
+  items.forEach(t=>{
+    const up=t.chg>=0;
+    html+=`<div class="tick-item"><span class="tick-sym">${t.sym}</span><span class="tick-price">${formatPrice(t.price)}</span><span class="tick-chg ${up?'up':'dn'}">${up?'▲':'▼'}${Math.abs(t.chg).toFixed(2)}%</span></div>`;
+  });
+  tc.innerHTML=html+html;
+}
+function formatPrice(p){
+  if(p>10000)return p.toLocaleString('en-US',{maximumFractionDigits:0});
+  if(p>1000)return p.toLocaleString('en-US',{maximumFractionDigits:2});
+  if(p<10)return p.toFixed(4);
+  return p.toFixed(2);
+}
+function renderMarketGrid(){
+  const grid=document.getElementById('market-grid');grid.innerHTML='';
+  state.tickers.forEach(t=>{
+    const up=t.chg>=0;
+    const div=document.createElement('div');div.className='market-item';
+    const barW=Math.min(100,Math.abs(t.chg)/5*100);
+    div.innerHTML=`
+      <div class="mkt-sym">${t.sym}</div>
+      <div class="mkt-price">${formatPrice(t.price)}</div>
+      <div class="mkt-chg ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(t.chg).toFixed(2)}%</div>
+      <div class="mkt-bar" style="width:${barW}%;background:${up?'var(--green)':'var(--red)'};opacity:0.4"></div>
+    `;
+    // Check ticker alert
+    if(state.tickerAlertPct&&Math.abs(t.chg)>=state.tickerAlertPct){
+      div.classList.add('alert-hit');
+    }
+    grid.appendChild(div);
+  });
+}
+function startTicker(){
+  setInterval(()=>{
+    state.tickers=state.tickers.map(t=>({...t,
+      price:parseFloat((t.price*(1+(Math.random()-0.499)*0.001)).toFixed(t.price<10?4:t.price<100?2:0)),
+      chg:parseFloat((t.chg+(Math.random()-0.5)*0.05).toFixed(2))
+    }));
+    renderTickers();renderMarketGrid();
+  },4000);
+}
+function setTickerAlert(){
+  const val=parseFloat(document.getElementById('ticker-alert-pct').value);
+  if(isNaN(val)||val<=0)return;
+  state.tickerAlertPct=val;
+  showToast('Alerta de precio: ±'+val+'%');renderMarketGrid();
+}
+function showAddTicker(){document.getElementById('modal-ticker').classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function addCustomTicker(){
+  const sym=document.getElementById('ticker-sym').value.trim().toUpperCase();
+  const name=document.getElementById('ticker-name').value.trim();
+  if(!sym)return;
+  const price=Math.random()*200+10;const chg=(Math.random()-0.5)*4;
+  state.tickers.push({sym:name||sym,price:parseFloat(price.toFixed(2)),chg:parseFloat(chg.toFixed(2))});
+  saveLocal('tickers',state.tickers);renderTickers();renderMarketGrid();
+  closeModal('modal-ticker');document.getElementById('ticker-sym').value='';document.getElementById('ticker-name').value='';
+  showToast('Ticker agregado: '+(name||sym));
+}
+
+// ======== FILTERS ========
+function filterCat(cat,el){
+  state.currentCat=cat;
+  document.querySelectorAll('.nav-item[onclick^="filterCat"]').forEach(e=>e.classList.remove('active','active-cat'));
+  if(el){el.classList.add('active');if(cat!=='ALL')el.classList.add('active-cat');}
+  state.page=0;loadNews();
+}
+function filterLang(lang,el){
+  state.currentLang=lang;
+  document.querySelectorAll('#lang-pills .pill').forEach(e=>e.classList.remove('active'));
+  if(el)el.classList.add('active');loadNews();
+}
+
+// ======== NAVIGATION ========
+function switchView(view,el){
+  state.currentView=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const vEl=document.getElementById('view-'+view);if(vEl)vEl.classList.add('active');
+  if(el)el.classList.add('active');
+  if(view==='saved')renderSaved();
+  if(view==='calendar')renderCalendar();
+  if(view==='settings')document.getElementById('set-user').value=state.user.name;
+}
+function switchTab(tab,el){
+  state.currentTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+  if(tab==='briefing')showBriefing();
+  else if(tab==='geo')showGeoView();
+  else loadNews();
+}
+function showBriefing(){
+  const list=document.getElementById('news-list');
+  const dateStr=new Date().toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  list.innerHTML=`
+    <div style="padding:20px 16px;max-width:720px">
+      <div style="font-family:var(--font-mono);font-size:9px;color:var(--text4);letter-spacing:0.12em;margin-bottom:12px">BRIEFING DIARIO // ${dateStr.toUpperCase()}</div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="padding:14px;background:var(--bg2);border-radius:10px;border-left:2px solid var(--blue)">
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--blue);letter-spacing:0.1em;margin-bottom:8px">📊 MERCADOS GLOBALES</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.7">Los mercados se mantienen en modo de cautela optimista mientras la Fed sostiene tasas. Bitcoin superó $107K impulsado por ETFs institucionales. S&P 500 extiende su racha alcista por encima de 5,850 puntos por tercer día consecutivo. El cobre marca récord histórico ante demanda EV.</p>
+        </div>
+        <div style="padding:14px;background:var(--bg2);border-radius:10px;border-left:2px solid var(--red)">
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--red);letter-spacing:0.1em;margin-bottom:8px">⚠ RIESGOS GEOPOLÍTICOS</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.7">Los vectores de riesgo más elevados hoy: ejercicios militares de China frente a Taiwan, ataques Houthi en el Mar Rojo que afectan rutas de Suez, y prueba de ICBM de Corea del Norte. La OTAN debate ayuda a Ucrania ante colapso de negociaciones de paz.</p>
+        </div>
+        <div style="padding:14px;background:var(--bg2);border-radius:10px;border-left:2px solid var(--amber)">
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--amber);letter-spacing:0.1em;margin-bottom:8px">🇲🇽 ENFOQUE MÉXICO</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.7">México consolida su posición como principal socio comercial de EE.UU. por noveno mes consecutivo. El peso se fortaleció a 17.10 ante superávit comercial récord. PEMEX sigue en declive de producción (-12%). Banxico evalúa inicio de recortes de tasas en Q3.</p>
+        </div>
+        <div style="padding:14px;background:var(--bg2);border-radius:10px;border-left:2px solid var(--purple)">
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--purple);letter-spacing:0.1em;margin-bottom:8px">🤖 TECH & IA</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.7">Nvidia presentó Blackwell Ultra con 10x mejora en inferencia. OpenAI lanzó GPT-5 con velocidad 10x. DeepMind resolvió 4/6 problemas de Olimpiada de Matemáticas. AWS confirmó región México para Q1 2026 con inversión de $5B.</p>
+        </div>
+        <div style="padding:14px;background:var(--bg2);border-radius:10px;border-left:2px solid var(--orange)">
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--orange);letter-spacing:0.1em;margin-bottom:8px">⚡ ENERGÍA</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.7">Petróleo cede 2.3% ante señales de OPEC+ de aumentar producción. Arabia Saudita lanza el mayor proyecto de hidrógeno verde del mundo por $500B. El oro alcanza $2,400/oz como activo refugio ante tensiones globales.</p>
+        </div>
+        <div style="padding:14px;background:var(--bg2);border-radius:10px;border-left:2px solid var(--green)">
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--green);letter-spacing:0.1em;margin-bottom:8px">📉 SENTIMIENTO RESUMEN</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.7"><span style="color:var(--red)">⚠ Dominio negativo en geopolítica y desastres</span> parcialmente compensado por <span style="color:var(--green)">positividad en mercados y tech</span>. Índice global de sentimiento: <span style="color:var(--amber)">MIXTO-NEUTRO</span>. Eventos de alto impacto próximos: FOMC, Banxico y datos de PCE esta semana.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function showGeoView(){
+  const list=document.getElementById('news-list');
+  const geoNews=NEWS_DB.filter(n=>n.cat==='GEOPOLITICS'||n.cat==='DISASTER');
+  list.innerHTML='';
+  geoNews.forEach((n,idx)=>{
+    const div=document.createElement('div');div.className='news-card';div.style.animationDelay=(idx*0.04)+'s';
+    const isSaved=state.saved.some(s=>s.id===n.id);
+    div.innerHTML=`
+      <div class="news-card-top">
+        <span class="news-category cat-${n.cat.toLowerCase()}">${n.cat}</span>
+        <div class="news-body">
+          <div class="news-title">${n.title}</div>
+          <div class="news-meta"><span class="news-source">${n.src}</span><span class="news-time">${n.time}m</span><span class="news-tone ${getToneClass(n.tone)}">${getToneLabel(n.tone)}</span></div>
+        </div>
+      </div>
+      <div class="news-actions">
+        <span class="act-btn ${isSaved?'saved-mark':''}" onclick="toggleSave(event,${n.id})">${isSaved?'◈':'◇'}</span>
+        <span class="act-btn" onclick="openDeepRead(event,${n.id})">◎</span>
+        <span class="act-btn" onclick="openLink(event,'${n.url}')">↗</span>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+function showSettings(){switchView('settings',document.querySelector('[data-view="settings"]'));}
+
+// ======== SETTINGS ========
+function toggleSetting(el,key){el.classList.toggle('on');state.settings[key]=el.classList.contains('on');saveLocal('settings',state.settings);}
+
+// ======== STATUS ========
+function updateStatus(){document.getElementById('status-last').textContent='Actualizado: '+new Date().toLocaleTimeString('es-MX',{hour12:false});}
+
+// ======== TOAST ========
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ======== LINKS ========
+function openLink(e,url){e&&e.stopPropagation();if(url&&url!=='#')window.open(url,'_blank');}
+
+// ======== KEYBOARD ========
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){document.querySelectorAll('.modal-overlay.show').forEach(m=>m.classList.remove('show'));closeSidebar();}
+  if(e.ctrlKey&&e.key==='r'){e.preventDefault();silentRefresh();}
+});
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('show');});
+});
+</script>
+</body>
+</html>
+HTMLEOF
+echo "File created, checking size..."
+wc -l /mnt/user-data/outputs/temoatzin-terminal-v3.html
